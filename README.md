@@ -32,6 +32,7 @@ Cloudstream uygulamasında "Depo Ekle" alanına bir kelime yazdığınızda uygu
 | **YabanciDizi** | 📺 Yabancı Dizi | TR | Türkçe altyazılı dizi izle |
 | **AsyaWatch** | 🌏 Asya Dizisi | TR | Asya dizileri ve filmleri |
 | **DMax** | 📺 Belgesel & Dizi | TR | Belgesel ve macera dizileri |
+| **ResmiYouTube** | 📺 Türk Dizisi | TR | TRT 1, Show TV, Star TV, ATV, Kanal D, NOW ve TV8'in resmi YouTube oynatma listeleri |
 | **BelgeselX** | 🎞️ Belgesel | TR | 1080p kalitesinde HD belgesel izle |
 | **CizgiMax** | 🧸 Çizgi Film | TR | 700'den fazla çizgi film, reklamsız full HD |
 | **TurkAnime** | 🍙 Anime | TR | Türkiye'nin lider online anime izleme platformu |
@@ -144,6 +145,7 @@ cuoldstram/
 ├── YabanciDizi/                    # Yabancı dizi sağlayıcısı
 ├── AsyaWatch/                      # Asya dizileri sağlayıcısı
 ├── DMax/                           # Belgesel & macera dizi sağlayıcısı
+├── ResmiYouTube/                   # Kanalların resmi YouTube dizi listeleri
 ├── BelgeselX/                      # Belgesel sağlayıcısı
 ├── CizgiMax/                       # Çizgi film sağlayıcısı
 ├── TurkAnime/                      # Anime sağlayıcısı

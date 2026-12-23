@@ -20,5 +20,6 @@ include(
     ":JetFilmizle",
     ":KultFilmler",
     ":SezonlukDizi",
-    ":YabanciDizi"
+    ":YabanciDizi",
+    ":ResmiYouTube"
 )
