@@ -21,13 +21,20 @@ class DiziYou : MainAPI() {
         override fun intercept(chain: Interceptor.Chain): Response {
             val request = chain.request()
             val response = chain.proceed(request)
-            if (response.body?.string()?.contains("Just a moment") == true) {
+            // peekBody govdeyi tuketmez; body.string() kullanilirsa sayfa bir daha okunamaz
+            val isCloudflare = try {
+                response.peekBody(1024 * 1024).string().contains("Just a moment")
+            } catch (_: Throwable) {
+                false
+            }
+            if (isCloudflare) {
+                response.close()
                 return cloudflareKiller.intercept(chain)
             }
             return response
         }
     }
-    override var mainUrl              = "https://www.diziyou.one"
+    override var mainUrl              = "https://www.diziyou.love"
     override var name                 = "DiziYou"
     override val hasMainPage          = true
     override var lang                 = "tr"

@@ -1,4 +1,4 @@
-version = 15
+version = 16
 
 cloudstream {
     authors     = listOf("fsmnk")
@@ -14,5 +14,5 @@ cloudstream {
     **/
     status  = 1 // will be 3 if unspecified
     tvTypes = listOf("Anime")
-    iconUrl = "https://www.google.com/s2/favicons?domain=turkanime.tv&sz=%size%"
+    iconUrl = "https://www.google.com/s2/favicons?domain=turkanime.live&sz=%size%"
 }

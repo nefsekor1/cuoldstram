@@ -47,7 +47,14 @@ class DiziMag : MainAPI() {
         override fun intercept(chain: Interceptor.Chain): Response {
             val request = chain.request()
             val response = chain.proceed(request)
-            if (response.body?.string()?.contains("Just a moment") == true) {
+            // peekBody govdeyi tuketmez; body.string() kullanilirsa sayfa bir daha okunamaz
+            val isCloudflare = try {
+                response.peekBody(1024 * 1024).string().contains("Just a moment")
+            } catch (_: Throwable) {
+                false
+            }
+            if (isCloudflare) {
+                response.close()
                 return cloudflareKiller.intercept(chain)
             }
             return response
