@@ -2,11 +2,6 @@ package com.fsmnk
 
 import com.lagradost.cloudstream3.*
 import com.lagradost.cloudstream3.utils.*
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.async
-import kotlinx.coroutines.awaitAll
-import kotlinx.coroutines.coroutineScope
-import kotlinx.coroutines.withContext
 import org.schabi.newpipe.extractor.Image
 import org.schabi.newpipe.extractor.InfoItem
 import org.schabi.newpipe.extractor.NewPipe
@@ -72,12 +67,15 @@ class ResmiYouTube : MainAPI() {
     private suspend fun kanalBilgi(url: String): KanalBilgi {
         kanalOnbellek[url]?.let { return it }
         newPipeHazirMi()
-        val info = withContext(Dispatchers.IO) { ChannelInfo.getInfo(yt, url) }
+        val info = ChannelInfo.getInfo(yt, url)
         val sekme = info.tabs.firstOrNull { it.contentFilters.contains(ChannelTabs.PLAYLISTS) }
         val bilgi = KanalBilgi(info.id, info.name, sekme)
         kanalOnbellek[url] = bilgi
         return bilgi
     }
+
+    private suspend fun resmiKanallar(): List<KanalBilgi> =
+        kanallar.mapNotNull { k -> runCatching { kanalBilgi(k.url) }.getOrNull() }
 
     private fun List<Image>.enIyi(): String? =
         this.maxByOrNull { if (it.height > 0) it.height else it.width }?.url
@@ -92,13 +90,15 @@ class ResmiYouTube : MainAPI() {
         val sekme = kanalBilgi(kanalUrl).listeSekmesi
             ?: return newHomePageResponse(request.name, emptyList(), false)
 
-        val sayfa: Pair<List<InfoItem>, Page?> = withContext(Dispatchers.IO) {
-            if (page <= 1) {
-                val info = ChannelTabInfo.getInfo(yt, sekme)
-                info.relatedItems to info.nextPage
+        // Not: Cloudstream eklenti fonksiyonlarını zaten arka plan (IO) iş parçacığında çağırır
+        val sayfa: Pair<List<InfoItem>, Page?> = if (page <= 1) {
+            val info = ChannelTabInfo.getInfo(yt, sekme)
+            info.relatedItems to info.nextPage
+        } else {
+            val onceki = sonrakiSayfa["$kanalUrl|${page - 1}"]
+            if (onceki == null) {
+                Pair(emptyList(), null)
             } else {
-                val onceki = sonrakiSayfa["$kanalUrl|${page - 1}"]
-                    ?: return@withContext Pair(emptyList<InfoItem>(), null)
                 val p = ChannelTabInfo.getMoreItems(yt, sekme, onceki)
                 p.items to p.nextPage
             }
@@ -113,13 +113,11 @@ class ResmiYouTube : MainAPI() {
     override suspend fun search(query: String): List<SearchResponse> {
         newPipeHazirMi()
         // Resmi kanal kimliklerini hazırla
-        val bilgiler = coroutineScope {
-            kanallar.map { k -> async { runCatching { kanalBilgi(k.url) }.getOrNull() } }.awaitAll()
-        }.filterNotNull()
+        val bilgiler = resmiKanallar()
         val resmiIdler = bilgiler.map { it.id }.toSet()
         val resmiAdlar = bilgiler.map { it.ad.lowercase() }.toSet()
 
-        val sonuc = withContext(Dispatchers.IO) {
+        val sonuc = run {
             val handler = yt.searchQHFactory.fromQuery(
                 query, listOf(YoutubeSearchQueryHandlerFactory.PLAYLISTS), ""
             )
@@ -148,7 +146,7 @@ class ResmiYouTube : MainAPI() {
 
     override suspend fun load(url: String): LoadResponse {
         newPipeHazirMi()
-        val (info, videolar) = withContext(Dispatchers.IO) {
+        val (info, videolar) = run {
             val info = PlaylistInfo.getInfo(yt, url)
             val liste = info.relatedItems.toMutableList()
             var np = info.nextPage
@@ -163,9 +161,7 @@ class ResmiYouTube : MainAPI() {
         }
 
         // Liste resmi kanallardan birine mi ait? Değilse açma.
-        val bilgiler = coroutineScope {
-            kanallar.map { k -> async { runCatching { kanalBilgi(k.url) }.getOrNull() } }.awaitAll()
-        }.filterNotNull()
+        val bilgiler = resmiKanallar()
         val resmi = resmiMi(
             info.uploaderUrl, info.uploaderName,
             bilgiler.map { it.id }.toSet(), bilgiler.map { it.ad.lowercase() }.toSet()
