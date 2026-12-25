@@ -351,6 +351,26 @@
         "name": "KultFilmler"
     },
     {
+        "iconUrl": "https://www.google.com/s2/favicons?domain=youtube.com&sz=%size%",
+        "fileHash": "sha256-ca518912477984b9ec334a34ccca6ffd62a0dfb1e49deed3daa7bf1c0fe8372b",
+        "apiVersion": 1,
+        "repositoryUrl": "https://github.com/nefsekor1/cuoldstram",
+        "fileSize": 18579,
+        "status": 3,
+        "language": "tr",
+        "authors": [
+            "fsmnk"
+        ],
+        "tvTypes": [
+            "TvSeries"
+        ],
+        "version": 1,
+        "internalName": "ResmiYouTube",
+        "description": "T\u00fcrk TV kanallar\u0131n\u0131n resmi YouTube hesaplar\u0131ndaki dizi ve program oynatma listeleri (TRT 1, Show TV, Star TV, ATV, Kanal D, NOW, TV8)",
+        "url": "https://raw.githubusercontent.com/nefsekor1/cuoldstram/builds/ResmiYouTube.cs3",
+        "name": "ResmiYouTube"
+    },
+    {
         "iconUrl": "https://www.google.com/s2/favicons?domain=sezonlukdizi.cc&sz=%size%",
         "fileHash": "sha256-5ed860bc0658b6860ca4842fd611828b1dd4812d02399edb27e2c262bf342a65",
         "apiVersion": 1,
