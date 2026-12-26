@@ -21,5 +21,10 @@ include(
     ":KultFilmler",
     ":SezonlukDizi",
     ":YabanciDizi",
-    ":ResmiYouTube"
+    ":ResmiYouTube",
+    ":SporTV",
+    ":vavooSpor",
+    ":TLC",
+    ":Dizilla",
+    ":DDizi"
 )

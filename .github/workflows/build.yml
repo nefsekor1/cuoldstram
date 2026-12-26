@@ -101,3 +101,8 @@ jobs:
           curl -s "https://purge.jsdelivr.net/gh/nefsekor1/cuoldstram@builds/SezonlukDizi.cs3" || true
           curl -s "https://purge.jsdelivr.net/gh/nefsekor1/cuoldstram@builds/YabanciDizi.cs3" || true
           curl -s "https://purge.jsdelivr.net/gh/nefsekor1/cuoldstram@builds/ResmiYouTube.cs3" || true
+          curl -s "https://purge.jsdelivr.net/gh/nefsekor1/cuoldstram@builds/SporTV.cs3" || true
+          curl -s "https://purge.jsdelivr.net/gh/nefsekor1/cuoldstram@builds/vavooSpor.cs3" || true
+          curl -s "https://purge.jsdelivr.net/gh/nefsekor1/cuoldstram@builds/TLC.cs3" || true
+          curl -s "https://purge.jsdelivr.net/gh/nefsekor1/cuoldstram@builds/Dizilla.cs3" || true
+          curl -s "https://purge.jsdelivr.net/gh/nefsekor1/cuoldstram@builds/DDizi.cs3" || true
