@@ -103,6 +103,26 @@
         "name": "CizgiMax"
     },
     {
+        "iconUrl": "https://www.google.com/s2/favicons?domain=ddizi.tel&sz=%size%",
+        "fileHash": "sha256-073a9566cb11d446c25004f48b523c8a714d9c40d3cfc2e6bb8df4e4f975f0b4",
+        "apiVersion": 1,
+        "repositoryUrl": "https://github.com/nefsekor1/cuoldstram",
+        "fileSize": 17750,
+        "status": 1,
+        "language": "tr",
+        "authors": [
+            "BTcozum"
+        ],
+        "tvTypes": [
+            "TvSeries"
+        ],
+        "version": 3,
+        "internalName": "DDizi",
+        "description": "DDizi - Yabanci dizi izle",
+        "url": "https://raw.githubusercontent.com/nefsekor1/cuoldstram/builds/DDizi.cs3",
+        "name": "DDizi"
+    },
+    {
         "iconUrl": "https://www.google.com/s2/favicons?domain=www.dizibox.live&sz=%size%",
         "fileHash": "sha256-3b57e1fc48a366e95c2217da5b9688170b652a8e502a93d3b59f36ab8c323fb4",
         "apiVersion": 1,
@@ -142,6 +162,27 @@
         "description": "DiziGom - Yabanci dizi izle",
         "url": "https://raw.githubusercontent.com/nefsekor1/cuoldstram/builds/DiziGom.cs3",
         "name": "DiziGom"
+    },
+    {
+        "iconUrl": "https://www.google.com/s2/favicons?domain=dizilla.so&sz=%size%",
+        "fileHash": "sha256-84b464790165f3b926f5c787500f07f63161bc2c589413f83a43cad1b46e03b0",
+        "apiVersion": 1,
+        "repositoryUrl": "https://github.com/nefsekor1/cuoldstram",
+        "fileSize": 29987,
+        "status": 1,
+        "language": "tr",
+        "authors": [
+            "BTcozum",
+            "keyiflerolsun"
+        ],
+        "tvTypes": [
+            "TvSeries"
+        ],
+        "version": 18,
+        "internalName": "Dizilla",
+        "description": "Dizilla t\u00c3\u00bcm yabanc\u00c4\u00b1 dizileri \u00c3\u00bccretsiz olarak T\u00c3\u00bcrk\u00c3\u00a7e Dublaj ve altyaz\u00c4\u00b1l\u00c4\u00b1 se\u00c3\u00a7enekleri ile 1080P kalite izleyebilece\u00c4\u0178iniz yeni nesil yabanc\u00c4\u00b1 dizi izleme siteniz.",
+        "url": "https://raw.githubusercontent.com/nefsekor1/cuoldstram/builds/Dizilla.cs3",
+        "name": "Dizilla"
     },
     {
         "iconUrl": "https://www.google.com/s2/favicons?domain=dizimag.onl&sz=%size%",
@@ -309,11 +350,11 @@
         "name": "HDFilmCehennemi"
     },
     {
-        "iconUrl": "https://www.google.com/s2/favicons?domain=jetfilmizle.app&sz=%size%",
-        "fileHash": "sha256-6eb5c801a0cc75fce2aa4099296cb13c7242303c723deea562a47681b4478195",
+        "iconUrl": "https://www.google.com/s2/favicons?domain=jetfilmizle.uk&sz=%size%",
+        "fileHash": "sha256-b5762e3354afff46a239c9e40ff41f14bba409744e58b648146ef7c662c97cc8",
         "apiVersion": 1,
         "repositoryUrl": "https://github.com/nefsekor1/cuoldstram",
-        "fileSize": 22245,
+        "fileSize": 22532,
         "status": 1,
         "language": "tr",
         "authors": [
@@ -323,7 +364,7 @@
         "tvTypes": [
             "Movie"
         ],
-        "version": 22,
+        "version": 23,
         "internalName": "JetFilmizle",
         "description": "Binlerce Film \u0130zleme Se\u00e7ene\u011fiyle En \u0130yi Film \u0130zleme Sitesi",
         "url": "https://raw.githubusercontent.com/nefsekor1/cuoldstram/builds/JetFilmizle.cs3",
@@ -391,6 +432,46 @@
         "name": "SezonlukDizi"
     },
     {
+        "iconUrl": "https://www.google.com/s2/favicons?domain=trtspor.com.tr&sz=%size%",
+        "fileHash": "sha256-38a872f6cda57160a5d075dfd10071c2c220f93b4cc137570913c2c68cc25db0",
+        "apiVersion": 1,
+        "repositoryUrl": "https://github.com/nefsekor1/cuoldstram",
+        "fileSize": 13804,
+        "status": 1,
+        "language": "tr",
+        "authors": [
+            "BTcozum"
+        ],
+        "tvTypes": [
+            "Live"
+        ],
+        "version": 2,
+        "internalName": "SporTV",
+        "description": "SporTV - Canli spor kanallari (TRT Spor, beIN Sports, Eurosport, NBA TV ve daha fazlasi)",
+        "url": "https://raw.githubusercontent.com/nefsekor1/cuoldstram/builds/SporTV.cs3",
+        "name": "SporTV"
+    },
+    {
+        "iconUrl": "https://www.google.com/s2/favicons?domain=tlctv.com.tr&sz=%size%",
+        "fileHash": "sha256-cd9b4d5471486f1eee5a4a547097086efe24f0b9d68bb300fd2080a95bdd2269",
+        "apiVersion": 1,
+        "repositoryUrl": "https://github.com/nefsekor1/cuoldstram",
+        "fileSize": 14168,
+        "status": 1,
+        "language": "tr",
+        "authors": [
+            "BTcozum"
+        ],
+        "tvTypes": [
+            "TvSeries"
+        ],
+        "version": 2,
+        "internalName": "TLC",
+        "description": "TLC - Dizi ve belgesel",
+        "url": "https://raw.githubusercontent.com/nefsekor1/cuoldstram/builds/TLC.cs3",
+        "name": "TLC"
+    },
+    {
         "iconUrl": "https://www.google.com/s2/favicons?domain=turkanime.live&sz=%size%",
         "fileHash": "sha256-63607e10a965dbdfe9aa0fd9096d27ffb1c3c940129d7a75428de5e1c689020c",
         "apiVersion": 1,
@@ -409,6 +490,26 @@
         "description": "T\u00fcrk Anime TV - T\u00fcrkiye'nin Online Anime izleme sitesi.",
         "url": "https://raw.githubusercontent.com/nefsekor1/cuoldstram/builds/TurkAnime.cs3",
         "name": "TurkAnime"
+    },
+    {
+        "iconUrl": "https://www.google.com/s2/favicons?domain=iptv-org.github.io&sz=%size%",
+        "fileHash": "sha256-86050c8beb12eab0d2bddafbfb250082454768541f7e31d602a150fa003ff889",
+        "apiVersion": 1,
+        "repositoryUrl": "https://github.com/nefsekor1/cuoldstram",
+        "fileSize": 21803,
+        "status": 1,
+        "language": "tr",
+        "authors": [
+            "BTcozum"
+        ],
+        "tvTypes": [
+            "Live"
+        ],
+        "version": 3,
+        "internalName": "vavooSpor",
+        "description": "vavooSpor - Kapsamli dunya spor kanallari (iptv-org, ulke gruplu)",
+        "url": "https://raw.githubusercontent.com/nefsekor1/cuoldstram/builds/vavooSpor.cs3",
+        "name": "vavooSpor"
     },
     {
         "iconUrl": "https://www.google.com/s2/favicons?domain=yabancidizi.news&sz=%size%",
