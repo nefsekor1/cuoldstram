@@ -41,8 +41,8 @@ class JetFilmizle : MainAPI() {
             return response
         }
     }
-    // 2026-11: jetfilmizle.now -> jetfilmizle.app (eski adres buraya 301 donuyor)
-    override var mainUrl              = "https://jetfilmizle.app"
+    // 2026-12: jetfilmizle.app -> jetfilmizle.uk (eski adres buraya yonlendiriyor; POST /jetplayer Origin gerektiriyor)
+    override var mainUrl              = "https://jetfilmizle.uk"
     override var name                 = "JetFilmizle"
     override val hasMainPage          = true
     override var lang                 = "tr"
@@ -178,16 +178,24 @@ class JetFilmizle : MainAPI() {
             val playerType = button.attr("data-player-type").ifBlank { "dublaj" }
             val sourceIdx  = button.attr("data-source-index")
 
-            val playerCode = app.post(
-                "${mainUrl}/jetplayer",
-                referer = data,
-                data    = mapOf(
-                    "film_id"      to filmId,
-                    "source_index" to sourceIdx,
-                    "player_type"  to playerType
-                ),
-                headers = mapOf("X-Requested-With" to "XMLHttpRequest")
-            ).text
+            val playerCode = try {
+                app.post(
+                    "${mainUrl}/jetplayer",
+                    referer     = data,
+                    data        = mapOf(
+                        "film_id"      to filmId,
+                        "source_index" to sourceIdx,
+                        "player_type"  to playerType
+                    ),
+                    headers     = mapOf(
+                        "Origin"           to mainUrl,
+                        "X-Requested-With" to "XMLHttpRequest"
+                    ),
+                    interceptor = interceptor
+                ).text
+            } catch (_: Throwable) {
+                ""
+            }
 
             val embed = Regex("""iframe[^>]*\ssrc=['"]([^'"]+)['"]""").find(playerCode)?.groupValues?.get(1)?.trim()
                 ?: continue

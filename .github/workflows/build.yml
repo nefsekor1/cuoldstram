@@ -100,3 +100,4 @@ jobs:
           curl -s "https://purge.jsdelivr.net/gh/nefsekor1/cuoldstram@builds/KultFilmler.cs3" || true
           curl -s "https://purge.jsdelivr.net/gh/nefsekor1/cuoldstram@builds/SezonlukDizi.cs3" || true
           curl -s "https://purge.jsdelivr.net/gh/nefsekor1/cuoldstram@builds/YabanciDizi.cs3" || true
+          curl -s "https://purge.jsdelivr.net/gh/nefsekor1/cuoldstram@builds/ResmiYouTube.cs3" || true
