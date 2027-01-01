@@ -1,10 +1,10 @@
 [
     {
         "iconUrl": "https://anm.cx/favicon.ico",
-        "fileHash": "sha256-be384cbe746b8ee5485e55df889ae87adeb82220b22391bd1d37c2cba08a3bae",
+        "fileHash": "sha256-13bc9729b2ec618d1f87109dd382185d9b4266840217fb0469416e0e66d67f3d",
         "apiVersion": 1,
         "repositoryUrl": "https://github.com/nefsekor1/cuoldstram",
-        "fileSize": 29825,
+        "fileSize": 34233,
         "status": 1,
         "language": "tr",
         "authors": [
@@ -13,32 +13,11 @@
         "tvTypes": [
             "Anime"
         ],
-        "version": 2,
+        "version": 3,
         "internalName": "AnimeciX",
         "description": "AnimeciX - Animeleri kesfedebileceginiz paylasim platformu",
         "url": "https://raw.githubusercontent.com/nefsekor1/cuoldstram/builds/AnimeciX.cs3",
         "name": "AnimeciX"
-    },
-    {
-        "iconUrl": "https://www.google.com/s2/favicons?domain=asyawatch.com&sz=%size%",
-        "fileHash": "sha256-66898e040b84e1304da7f9c05f16dc88397e8046953f3bafb71ccdc1d463750d",
-        "apiVersion": 1,
-        "repositoryUrl": "https://github.com/nefsekor1/cuoldstram",
-        "fileSize": 32919,
-        "status": 1,
-        "language": "tr",
-        "authors": [
-            "BTcozum"
-        ],
-        "tvTypes": [
-            "Movie",
-            "TvSeries"
-        ],
-        "version": 2,
-        "internalName": "AsyaWatch",
-        "description": "AsyaWatch - Asya dizileri ve filmleri",
-        "url": "https://raw.githubusercontent.com/nefsekor1/cuoldstram/builds/AsyaWatch.cs3",
-        "name": "AsyaWatch"
     },
     {
         "iconUrl": "https://www.google.com/s2/favicons?domain=belgeselx.com&sz=%size%",
@@ -63,10 +42,10 @@
     },
     {
         "iconUrl": "https://www.google.com/s2/favicons?domain=canlitv.me&sz=%size%",
-        "fileHash": "sha256-839bbd2e424518bc95257f101ce3efa7a8ad81ebf088c9d4f1944e07b52896a6",
+        "fileHash": "sha256-be131234edaa002b86096e4893b215b61e4fca7741040dfc40b44548293aefa3",
         "apiVersion": 1,
         "repositoryUrl": "https://github.com/nefsekor1/cuoldstram",
-        "fileSize": 20403,
+        "fileSize": 20992,
         "status": 1,
         "language": "tr",
         "authors": [
@@ -75,7 +54,7 @@
         "tvTypes": [
             "Live"
         ],
-        "version": 12,
+        "version": 13,
         "internalName": "CanliTV",
         "description": "Canl\u0131 TV (Ulusal, Haber, Spor, Belgesel, \u00c7ocuk vb.)",
         "url": "https://raw.githubusercontent.com/nefsekor1/cuoldstram/builds/CanliTV.cs3",
@@ -83,10 +62,10 @@
     },
     {
         "iconUrl": "https://www.google.com/s2/favicons?domain=cizgimax.online&sz=%size%",
-        "fileHash": "sha256-ad1230b8f3ec3e501c968565680e1ec17f6f534dfb2622ef371df605400dcb3f",
+        "fileHash": "sha256-0ba667737ae9a45c5434fb697b5050562c60719b82e5e28e85603fa9f948eed4",
         "apiVersion": 1,
         "repositoryUrl": "https://github.com/nefsekor1/cuoldstram",
-        "fileSize": 29383,
+        "fileSize": 32820,
         "status": 1,
         "language": "tr",
         "authors": [
@@ -96,7 +75,7 @@
         "tvTypes": [
             "Cartoon"
         ],
-        "version": 6,
+        "version": 7,
         "internalName": "CizgiMax",
         "description": "\u00c7izgiMax ile \u00c7izgi Film izlemek art\u0131k daha kolay, donmadan full hd ve reklams\u0131z bir sitedir, i\u00e7erisinde 700 den fazla \u00e7izgi film olan, Bu site bu i\u015fi profesyonelce yap\u0131yor.",
         "url": "https://raw.githubusercontent.com/nefsekor1/cuoldstram/builds/CizgiMax.cs3",
@@ -145,51 +124,10 @@
     },
     {
         "iconUrl": "https://www.google.com/s2/favicons?domain=dizigom2.biz&sz=%size%",
-        "fileHash": "sha256-1927b26e052d26ee4c0a6ceb9f37f6813f3521e95c07f195989a73203b6bdbd5",
+        "fileHash": "sha256-292612730b9e94fc1b26a7723d9a9f99fd7e6b7a1dc68fa2dc42a5f45e640a8a",
         "apiVersion": 1,
         "repositoryUrl": "https://github.com/nefsekor1/cuoldstram",
-        "fileSize": 19183,
-        "status": 1,
-        "language": "tr",
-        "authors": [
-            "BTcozum"
-        ],
-        "tvTypes": [
-            "TvSeries"
-        ],
-        "version": 2,
-        "internalName": "DiziGom",
-        "description": "DiziGom - Yabanci dizi izle",
-        "url": "https://raw.githubusercontent.com/nefsekor1/cuoldstram/builds/DiziGom.cs3",
-        "name": "DiziGom"
-    },
-    {
-        "iconUrl": "https://www.google.com/s2/favicons?domain=dizilla.so&sz=%size%",
-        "fileHash": "sha256-84b464790165f3b926f5c787500f07f63161bc2c589413f83a43cad1b46e03b0",
-        "apiVersion": 1,
-        "repositoryUrl": "https://github.com/nefsekor1/cuoldstram",
-        "fileSize": 29987,
-        "status": 1,
-        "language": "tr",
-        "authors": [
-            "BTcozum",
-            "keyiflerolsun"
-        ],
-        "tvTypes": [
-            "TvSeries"
-        ],
-        "version": 18,
-        "internalName": "Dizilla",
-        "description": "Dizilla t\u00c3\u00bcm yabanc\u00c4\u00b1 dizileri \u00c3\u00bccretsiz olarak T\u00c3\u00bcrk\u00c3\u00a7e Dublaj ve altyaz\u00c4\u00b1l\u00c4\u00b1 se\u00c3\u00a7enekleri ile 1080P kalite izleyebilece\u00c4\u0178iniz yeni nesil yabanc\u00c4\u00b1 dizi izleme siteniz.",
-        "url": "https://raw.githubusercontent.com/nefsekor1/cuoldstram/builds/Dizilla.cs3",
-        "name": "Dizilla"
-    },
-    {
-        "iconUrl": "https://www.google.com/s2/favicons?domain=dizimag.onl&sz=%size%",
-        "fileHash": "sha256-d6145c64dcb572b88d298f33287035b61b179ed5371f85863a148cd2a6a567b8",
-        "apiVersion": 1,
-        "repositoryUrl": "https://github.com/nefsekor1/cuoldstram",
-        "fileSize": 30283,
+        "fileSize": 24932,
         "status": 1,
         "language": "tr",
         "authors": [
@@ -200,10 +138,31 @@
             "Movie"
         ],
         "version": 3,
-        "internalName": "DiziMag",
-        "description": "DiziMag - Turkce altyazili yabanci dizi",
-        "url": "https://raw.githubusercontent.com/nefsekor1/cuoldstram/builds/DiziMag.cs3",
-        "name": "DiziMag"
+        "internalName": "DiziGom",
+        "description": "DiziGom - Yabanci dizi izle",
+        "url": "https://raw.githubusercontent.com/nefsekor1/cuoldstram/builds/DiziGom.cs3",
+        "name": "DiziGom"
+    },
+    {
+        "iconUrl": "https://www.google.com/s2/favicons?domain=dizilla.so&sz=%size%",
+        "fileHash": "sha256-d173f635e579895cf7af6a6ef43476bd1d616eaec4ca4c70f2ff93ffcbdc4d21",
+        "apiVersion": 1,
+        "repositoryUrl": "https://github.com/nefsekor1/cuoldstram",
+        "fileSize": 31300,
+        "status": 1,
+        "language": "tr",
+        "authors": [
+            "BTcozum",
+            "keyiflerolsun"
+        ],
+        "tvTypes": [
+            "TvSeries"
+        ],
+        "version": 19,
+        "internalName": "Dizilla",
+        "description": "Dizilla - T\u00fcm yabanc\u0131 dizileri T\u00fcrk\u00e7e Dublaj ve Altyaz\u0131l\u0131 se\u00e7enekleriyle 1080p kalitede izleyin.",
+        "url": "https://raw.githubusercontent.com/nefsekor1/cuoldstram/builds/Dizilla.cs3",
+        "name": "Dizilla"
     },
     {
         "iconUrl": "https://www.google.com/s2/favicons?domain=dizipod.com&sz=%size%",
@@ -248,51 +207,11 @@
         "name": "DiziYou"
     },
     {
-        "iconUrl": "https://www.google.com/s2/favicons?domain=dmax.com.tr&sz=%size%",
-        "fileHash": "sha256-75873669482bcf0af8be3de33b74ef6ec7bb965dcdf1783ac3a2ee060de3e96d",
-        "apiVersion": 1,
-        "repositoryUrl": "https://github.com/nefsekor1/cuoldstram",
-        "fileSize": 14139,
-        "status": 1,
-        "language": "tr",
-        "authors": [
-            "BTcozum"
-        ],
-        "tvTypes": [
-            "TvSeries"
-        ],
-        "version": 1,
-        "internalName": "DMax",
-        "description": "DMAX - Belgesel ve macera dizileri",
-        "url": "https://raw.githubusercontent.com/nefsekor1/cuoldstram/builds/DMax.cs3",
-        "name": "DMax"
-    },
-    {
-        "iconUrl": "https://www.google.com/s2/favicons?domain=filmmakinesi.to&sz=%size%",
-        "fileHash": "sha256-a8f02c8350be2663baf26519fbd268df4d1e32315209f8035892862f137859b2",
-        "apiVersion": 1,
-        "repositoryUrl": "https://github.com/nefsekor1/cuoldstram",
-        "fileSize": 26827,
-        "status": 1,
-        "language": "tr",
-        "authors": [
-            "fsmnk"
-        ],
-        "tvTypes": [
-            "Movie"
-        ],
-        "version": 47,
-        "internalName": "FilmMakinesi",
-        "description": "Film Makinesi - En yeni ve en g\u00fcncel filmler",
-        "url": "https://raw.githubusercontent.com/nefsekor1/cuoldstram/builds/FilmMakinesi.cs3",
-        "name": "FilmMakinesi"
-    },
-    {
         "iconUrl": "https://www.google.com/s2/favicons?domain=filmmodu.cc&sz=%size%",
-        "fileHash": "sha256-0b45ad8762cbd623487e9047fbb9e9adab9ab102d3c0f912c35fb2d1ca18ab90",
+        "fileHash": "sha256-fa24cc4cf1bfc5ec58881ca120f235783861814a0e3742fa90a6270431c3dc11",
         "apiVersion": 1,
         "repositoryUrl": "https://github.com/nefsekor1/cuoldstram",
-        "fileSize": 16607,
+        "fileSize": 29000,
         "status": 1,
         "language": "tr",
         "authors": [
@@ -301,7 +220,7 @@
         "tvTypes": [
             "Movie"
         ],
-        "version": 16,
+        "version": 17,
         "internalName": "FilmModu",
         "description": "FilmModu - HD Film izleme platformu",
         "url": "https://raw.githubusercontent.com/nefsekor1/cuoldstram/builds/FilmModu.cs3",
@@ -309,10 +228,10 @@
     },
     {
         "iconUrl": "https://www.google.com/s2/favicons?domain=www.fullhdfilmizlesene.now&sz=%size%",
-        "fileHash": "sha256-e1f1286f5d5fbbaecaa8816dedf4d68ad8175f3593f366da9b8300db34e377ba",
+        "fileHash": "sha256-5e6630c81da0a7a1a00ab9e83a61c92a201729ee2691ede7b9fece95160c3b84",
         "apiVersion": 1,
         "repositoryUrl": "https://github.com/nefsekor1/cuoldstram",
-        "fileSize": 35984,
+        "fileSize": 36619,
         "status": 1,
         "language": "tr",
         "authors": [
@@ -322,39 +241,18 @@
         "tvTypes": [
             "Movie"
         ],
-        "version": 7,
+        "version": 8,
         "internalName": "FullHDFilmizlesene",
         "description": "Sinema zevkini evinize kadar getirdik. T\u00fcrkiye'nin lider Film sitesinde, en yeni filmleri Full HD izleyin.",
         "url": "https://raw.githubusercontent.com/nefsekor1/cuoldstram/builds/FullHDFilmizlesene.cs3",
         "name": "FullHDFilmizlesene"
     },
     {
-        "iconUrl": "https://www.google.com/s2/favicons?domain=hdfilmcehennemi.is&sz=%size%",
-        "fileHash": "sha256-5a5e35b3589524cbf7d9083af2108685cc714f682578dc548fb1fc6b9f9b65a2",
-        "apiVersion": 1,
-        "repositoryUrl": "https://github.com/nefsekor1/cuoldstram",
-        "fileSize": 40152,
-        "status": 1,
-        "language": "tr",
-        "authors": [
-            "fsmnk"
-        ],
-        "tvTypes": [
-            "Movie",
-            "TvSeries"
-        ],
-        "version": 34,
-        "internalName": "HDFilmCehennemi",
-        "description": "HDFilmCehennemi - T\u00fcrkiye'nin en pop\u00fcler film ve dizi izleme sitesi",
-        "url": "https://raw.githubusercontent.com/nefsekor1/cuoldstram/builds/HDFilmCehennemi.cs3",
-        "name": "HDFilmCehennemi"
-    },
-    {
         "iconUrl": "https://www.google.com/s2/favicons?domain=jetfilmizle.uk&sz=%size%",
-        "fileHash": "sha256-b5762e3354afff46a239c9e40ff41f14bba409744e58b648146ef7c662c97cc8",
+        "fileHash": "sha256-72d567c293c0aec82239ad2e83a14845734aaf5f1cd9179e7a16e187654321ce",
         "apiVersion": 1,
         "repositoryUrl": "https://github.com/nefsekor1/cuoldstram",
-        "fileSize": 22532,
+        "fileSize": 25406,
         "status": 1,
         "language": "tr",
         "authors": [
@@ -362,9 +260,10 @@
             "keyiflerolsun"
         ],
         "tvTypes": [
-            "Movie"
+            "Movie",
+            "TvSeries"
         ],
-        "version": 23,
+        "version": 24,
         "internalName": "JetFilmizle",
         "description": "Binlerce Film \u0130zleme Se\u00e7ene\u011fiyle En \u0130yi Film \u0130zleme Sitesi",
         "url": "https://raw.githubusercontent.com/nefsekor1/cuoldstram/builds/JetFilmizle.cs3",
@@ -372,10 +271,10 @@
     },
     {
         "iconUrl": "https://www.google.com/s2/favicons?domain=kultfilmler.net&sz=%size%",
-        "fileHash": "sha256-73c65f11e6cf31977d778ccb676ac30d67dfacb3143dc934dc820bf051804e61",
+        "fileHash": "sha256-ba3568f9c3978819723397ed167f3577c5cd65e4f09b8ca4ba48ea092ff62d5c",
         "apiVersion": 1,
         "repositoryUrl": "https://github.com/nefsekor1/cuoldstram",
-        "fileSize": 20326,
+        "fileSize": 28149,
         "status": 1,
         "language": "tr",
         "authors": [
@@ -385,7 +284,7 @@
             "Movie",
             "TvSeries"
         ],
-        "version": 1,
+        "version": 2,
         "internalName": "KultFilmler",
         "description": "KultFilmler - Ozenle secilmis en iyi filmler",
         "url": "https://raw.githubusercontent.com/nefsekor1/cuoldstram/builds/KultFilmler.cs3",
@@ -433,10 +332,10 @@
     },
     {
         "iconUrl": "https://www.google.com/s2/favicons?domain=trtspor.com.tr&sz=%size%",
-        "fileHash": "sha256-38a872f6cda57160a5d075dfd10071c2c220f93b4cc137570913c2c68cc25db0",
+        "fileHash": "sha256-9da1030c6b7c7280c25ce62b7e88cad447d0c34dc5bec6962ff7a461106ec120",
         "apiVersion": 1,
         "repositoryUrl": "https://github.com/nefsekor1/cuoldstram",
-        "fileSize": 13804,
+        "fileSize": 13132,
         "status": 1,
         "language": "tr",
         "authors": [
@@ -445,38 +344,18 @@
         "tvTypes": [
             "Live"
         ],
-        "version": 2,
+        "version": 3,
         "internalName": "SporTV",
         "description": "SporTV - Canli spor kanallari (TRT Spor, beIN Sports, Eurosport, NBA TV ve daha fazlasi)",
         "url": "https://raw.githubusercontent.com/nefsekor1/cuoldstram/builds/SporTV.cs3",
         "name": "SporTV"
     },
     {
-        "iconUrl": "https://www.google.com/s2/favicons?domain=tlctv.com.tr&sz=%size%",
-        "fileHash": "sha256-cd9b4d5471486f1eee5a4a547097086efe24f0b9d68bb300fd2080a95bdd2269",
-        "apiVersion": 1,
-        "repositoryUrl": "https://github.com/nefsekor1/cuoldstram",
-        "fileSize": 14168,
-        "status": 1,
-        "language": "tr",
-        "authors": [
-            "BTcozum"
-        ],
-        "tvTypes": [
-            "TvSeries"
-        ],
-        "version": 2,
-        "internalName": "TLC",
-        "description": "TLC - Dizi ve belgesel",
-        "url": "https://raw.githubusercontent.com/nefsekor1/cuoldstram/builds/TLC.cs3",
-        "name": "TLC"
-    },
-    {
         "iconUrl": "https://www.google.com/s2/favicons?domain=turkanime.live&sz=%size%",
-        "fileHash": "sha256-63607e10a965dbdfe9aa0fd9096d27ffb1c3c940129d7a75428de5e1c689020c",
+        "fileHash": "sha256-7b0196a4fb1efa24c7189235221d219e7721cb4c62175b9a45a3cfce3682a758",
         "apiVersion": 1,
         "repositoryUrl": "https://github.com/nefsekor1/cuoldstram",
-        "fileSize": 18551,
+        "fileSize": 21365,
         "status": 1,
         "language": "tr",
         "authors": [
@@ -485,7 +364,7 @@
         "tvTypes": [
             "Anime"
         ],
-        "version": 16,
+        "version": 17,
         "internalName": "TurkAnime",
         "description": "T\u00fcrk Anime TV - T\u00fcrkiye'nin Online Anime izleme sitesi.",
         "url": "https://raw.githubusercontent.com/nefsekor1/cuoldstram/builds/TurkAnime.cs3",
@@ -513,10 +392,10 @@
     },
     {
         "iconUrl": "https://www.google.com/s2/favicons?domain=yabancidizi.news&sz=%size%",
-        "fileHash": "sha256-c48176eae6f02184a8e17618c2889158eeb6e80b05fc011c1aea81318a9e4290",
+        "fileHash": "sha256-456c5b3f09b867b30486c362d20e234fdb8fc271f51743d575c01839a07a954a",
         "apiVersion": 1,
         "repositoryUrl": "https://github.com/nefsekor1/cuoldstram",
-        "fileSize": 47889,
+        "fileSize": 48143,
         "status": 1,
         "language": "tr",
         "authors": [
@@ -526,7 +405,7 @@
             "TvSeries",
             "Movie"
         ],
-        "version": 2,
+        "version": 3,
         "internalName": "YabanciDizi",
         "description": "YabanciDizi - Turkce altyazili dizi izle",
         "url": "https://raw.githubusercontent.com/nefsekor1/cuoldstram/builds/YabanciDizi.cs3",
