@@ -118,21 +118,29 @@ class CanliTV : MainAPI() {
         Log.d("IPTV", "loadData » $loadData")
 
         val kanallar = IptvPlaylistParser().parseM3U(app.get(mainUrl).text)
-        val kanal    = kanallar.items.first { it.url == loadData.url }
+        val kanal    = kanallar.items.firstOrNull { it.url == loadData.url }
         Log.d("IPTV", "kanal » $kanal")
+
+        val fixedHeaders = kanal?.headers.orEmpty().mapKeys { (k, _) ->
+            when (k.lowercase()) {
+                "referrer", "referer" -> "Referer"
+                "user-agent"          -> "User-Agent"
+                else                  -> k
+            }
+        }
+        val ref = fixedHeaders["Referer"] ?: ""
 
         callback.invoke(
             newExtractorLink(
                 source  = this.name,
                 name    = this.name,
                 url     = loadData.url,
-
-                     type = ExtractorLinkType.M3U8
-                 ) {
-                     this.referer = kanal.headers["referrer"] ?: ""
-                     this.headers = kanal.headers
-                     quality = Qualities.Unknown.value
-                 }
+                type    = ExtractorLinkType.M3U8
+            ) {
+                this.referer = ref
+                this.headers = fixedHeaders
+                quality = Qualities.Unknown.value
+            }
         )
 
         return true

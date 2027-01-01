@@ -28,10 +28,24 @@ class KultFilmler : MainAPI() {
     class CloudflareInterceptor(private val cloudflareKiller: CloudflareKiller) : Interceptor {
         override fun intercept(chain: Interceptor.Chain): Response {
             val request  = chain.request()
-            val response = chain.proceed(request)
-            val doc      = Jsoup.parse(response.peekBody(1024 * 1024).string())
-            if (doc.text().contains("Just a moment...")) {
-                return cloudflareKiller.intercept(chain)
+            val response = try {
+                chain.proceed(request)
+            } catch (_: Throwable) {
+                return chain.proceed(request)
+            }
+            val isCf = try {
+                response.code in listOf(403, 503) ||
+                    response.peekBody(4096).string().contains("Just a moment")
+            } catch (_: Throwable) {
+                false
+            }
+            if (isCf) {
+                response.close()
+                return try {
+                    cloudflareKiller.intercept(chain)
+                } catch (_: Throwable) {
+                    chain.proceed(request)
+                }
             }
             return response
         }
@@ -63,7 +77,8 @@ class KultFilmler : MainAPI() {
     )
 
     override suspend fun getMainPage(page: Int, request: MainPageRequest): HomePageResponse {
-        val document = app.get(request.data).document
+        val url = if (page <= 1) request.data else "${request.data.trimEnd('/')}/page/$page/"
+        val document = app.get(url, interceptor = interceptor).document
         val home     = document.select("a.mcard").mapNotNull { it.toSearchResult() }
         return newHomePageResponse(request.name, home)
     }
@@ -84,14 +99,15 @@ class KultFilmler : MainAPI() {
     }
 
     override suspend fun search(query: String): List<SearchResponse> {
-        val document = app.get("${mainUrl}/?s=${query}").document
+        val encoded  = java.net.URLEncoder.encode(query, "UTF-8")
+        val document = app.get("${mainUrl}/?s=${encoded}", interceptor = interceptor).document
         return document.select("a.mcard").mapNotNull { it.toSearchResult() }
     }
 
     override suspend fun quickSearch(query: String): List<SearchResponse> = search(query)
 
     override suspend fun load(url: String): LoadResponse? {
-        val document = app.get(url).document
+        val document = app.get(url, interceptor = interceptor).document
         val isSeries = url.contains("/dizi/")
 
         val title = document.selectFirst("h1.vtitle")?.text()?.trim()
@@ -150,7 +166,7 @@ class KultFilmler : MainAPI() {
     }
 
     override suspend fun loadLinks(data: String, isCasting: Boolean, subtitleCallback: (SubtitleFile) -> Unit, callback: (ExtractorLink) -> Unit): Boolean {
-        val document = app.get(data).document
+        val document = app.get(data, interceptor = interceptor).document
         val iframes  = mutableSetOf<String>()
 
         // current theme: player box holds the default frame...
@@ -179,29 +195,102 @@ class KultFilmler : MainAPI() {
             document.select("div.container#player").forEach {
                 val alt = it.selectFirst("iframe")?.attr("src")
                 if (!alt.isNullOrBlank()) {
-                    val altDoc = app.get(alt).document
+                    val altDoc = app.get(alt, interceptor = interceptor).document
                     val altFrame = getIframe(altDoc.html())
                     if (altFrame.isNotBlank()) iframes.add(altFrame)
                 }
             }
         }
 
+        var found = false
+        val playerUa = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
+
         iframes.forEach { iframe ->
-            if (iframe.contains("vidmoly")) {
-                val headers = mapOf(
-                    "User-Agent" to "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/114.0.0.0 Mobile Safari/537.36",
-                    "Sec-Fetch-Dest" to "iframe"
-                )
-                val iSource   = app.get(iframe, headers = headers, referer = "${mainUrl}/").text
-                val m3uLink   = Regex("""file:"([^"]+)""").find(iSource)?.groupValues?.get(1)
-                    ?: throw ErrorLoadingException("m3u link not found")
-                callback.invoke(
-                    newExtractorLink(source = "VidMoly", name = "VidMoly", url = m3uLink, type = INFER_TYPE) { quality = Qualities.Unknown.value }
-                )
-            } else {
-                loadExtractor(iframe, "${mainUrl}/", subtitleCallback, callback)
+            runCatching {
+                when {
+                    // KULT varsayilan oynatici: sonfilmizle.com/player/player.php?v=...
+                    iframe.contains("sonfilmizle.com/player/", ignoreCase = true) -> {
+                        val resp = app.get(
+                            iframe,
+                            headers = mapOf("User-Agent" to playerUa),
+                            referer = "${mainUrl}/"
+                        )
+                        val body = resp.text
+                        val base = iframe.substringBeforeLast("/") + "/"
+                        val cookieHeader = resp.cookies.entries.joinToString("; ") { "${it.key}=${it.value}" }
+
+                        val streamHeaders = buildMap {
+                            put("User-Agent", playerUa)
+                            put("Referer", iframe)
+                            put("Sec-Fetch-Dest", "video")
+                            put("Sec-Fetch-Mode", "no-cors")
+                            put("Sec-Fetch-Site", "same-origin")
+                            if (cookieHeader.isNotBlank()) put("Cookie", cookieHeader)
+                        }
+
+                        // var Q = [{"label":"1080p","type":"video\/mp4","src":"stream.php?t=..."}, ...]
+                        val qBlock = Regex("""var\s+Q\s*=\s*\[(.*?)\];""", RegexOption.DOT_MATCHES_ALL)
+                            .find(body)?.groupValues?.get(1).orEmpty()
+                        Regex("""\{[^}]*"label"\s*:\s*"([^"]+)"[^}]*"src"\s*:\s*"([^"]+)"[^}]*\}|\{[^}]*"src"\s*:\s*"([^"]+)"[^}]*"label"\s*:\s*"([^"]+)"[^}]*\}""")
+                            .findAll(qBlock).forEach { m ->
+                                val label = (m.groupValues[1].ifBlank { m.groupValues[4] }).trim()
+                                val rawSrc = (m.groupValues[2].ifBlank { m.groupValues[3] }).replace("\\/", "/").trim()
+                                if (rawSrc.isBlank()) return@forEach
+                                val streamUrl = if (rawSrc.startsWith("http")) rawSrc else base + rawSrc.trimStart('/')
+                                val type = if (streamUrl.contains(".m3u8", true)) ExtractorLinkType.M3U8 else ExtractorLinkType.VIDEO
+                                callback.invoke(
+                                    newExtractorLink(
+                                        source = "KultFilmler",
+                                        name   = "KULT $label".trim(),
+                                        url    = streamUrl,
+                                        type   = type
+                                    ) {
+                                        this.referer = iframe
+                                        this.headers = streamHeaders
+                                        this.quality = getQualityFromName(label)
+                                    }
+                                )
+                                found = true
+                            }
+
+                        // var SUBS = [{"label":"...","src":"..."}]
+                        val subsBlock = Regex("""var\s+SUBS\s*=\s*\[(.*?)\];""", RegexOption.DOT_MATCHES_ALL)
+                            .find(body)?.groupValues?.get(1).orEmpty()
+                        Regex(""""(?:file|src)"\s*:\s*"([^"]+)"[^}]*"label"\s*:\s*"([^"]+)"""").findAll(subsBlock).forEach { sm ->
+                            val subRaw = sm.groupValues[1].replace("\\/", "/")
+                            val subUrl = if (subRaw.startsWith("http")) subRaw else base + subRaw.trimStart('/')
+                            subtitleCallback.invoke(SubtitleFile(sm.groupValues[2], subUrl))
+                        }
+                    }
+
+                    iframe.contains("vidmoly", ignoreCase = true) -> {
+                        val headers = mapOf(
+                            "User-Agent" to "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/114.0.0.0 Mobile Safari/537.36",
+                            "Sec-Fetch-Dest" to "iframe"
+                        )
+                        val iSource = app.get(iframe, headers = headers, referer = "${mainUrl}/").text
+                        val m3uLink = Regex("""file:"([^"]+)""").find(iSource)?.groupValues?.get(1)
+                        if (!m3uLink.isNullOrBlank()) {
+                            callback.invoke(
+                                newExtractorLink(source = "VidMoly", name = "VidMoly", url = m3uLink, type = INFER_TYPE) {
+                                    quality = Qualities.Unknown.value
+                                }
+                            )
+                            found = true
+                        }
+                    }
+
+                    else -> {
+                        if (loadExtractor(iframe, "${mainUrl}/", subtitleCallback) { link ->
+                                found = true
+                                callback(link)
+                            }) {
+                            found = true
+                        }
+                    }
+                }
             }
         }
-        return iframes.isNotEmpty()
+        return found
     }
 }

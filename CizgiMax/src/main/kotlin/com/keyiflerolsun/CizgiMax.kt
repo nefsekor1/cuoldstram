@@ -16,6 +16,7 @@ import java.net.URLEncoder
 
 data class CZServer(
     val type: String? = null,
+    val src: String? = null,
     val streamUrl: String? = null,
     val label: String? = null,
     val embedId: Int? = null,
@@ -175,57 +176,96 @@ class CizgiMax : MainAPI() {
             .find(html)
             ?.groupValues?.get(1)
             ?.replace("\\/", "/")
-            ?.let { tryParseJson<List<CZServer>>(it) }
+            ?.let { raw ->
+                val decoded = runCatching { base64Decode(raw) }.getOrDefault(raw)
+                tryParseJson<List<CZServer>>(decoded) ?: tryParseJson<List<CZServer>>(raw)
+            }
             ?: emptyList()
 
+        var found = false
         for (server in servers) {
-            val streamUrl = server.streamUrl ?: continue
-            val resolve   = runCatching {
-                app.get(fixUrl(streamUrl), referer = data, interceptor = interceptor).parsedSafe<CZStream>()
-            }.getOrNull()
-
-            val qualities = resolve?.urls.orEmpty().filter { !it.url.isNullOrBlank() }
-            for (quality in qualities) {
-                val link = quality.url ?: continue
-                callback.invoke(
-                    newExtractorLink(
-                        source = server.label ?: name,
-                        name   = "${server.label ?: name} ${quality.label ?: ""}".trim(),
-                        url    = fixUrl(link),
-                        type   = ExtractorLinkType.M3U8
-                    ) {
-                        this.headers = mapOf("Referer" to "${mainUrl}/")
-                        this.quality = Qualities.Unknown.value
+            // 2026-12: site kaynaklari {"type":"iframe","src":"/oynat/?t=...","label":"Sibnet"} seklinde veriyor
+            // /oynat/?t=... 302 ile gercek oynatici (sibnet / drive / cizgiduo vb.) adresine yonlendiriyor
+            val srcPath = server.src?.takeIf { it.isNotBlank() }
+            if (srcPath != null) {
+                val targetUrl = if (srcPath.startsWith("http")) {
+                    srcPath
+                } else {
+                    val oynatUrl = fixUrl(srcPath)
+                    val redir = runCatching {
+                        app.get(oynatUrl, referer = data, allowRedirects = false, interceptor = interceptor)
+                    }.getOrNull()
+                    redir?.headers?.get("Location")
+                        ?: redir?.headers?.get("location")
+                        ?: redir?.url
+                        ?: oynatUrl
+                }
+                if (targetUrl.isNotBlank() && !targetUrl.contains("/oynat/")) {
+                    if (loadExtractor(fixUrl(targetUrl), "${mainUrl}/", subtitleCallback) { link ->
+                            found = true
+                            callback(link)
+                        }) {
+                        found = true
                     }
-                )
+                    continue
+                }
             }
-            if (qualities.isNotEmpty()) continue
 
-            val direct = resolve?.url
-            if (!direct.isNullOrBlank()) {
-                callback.invoke(
-                    newExtractorLink(
-                        source = server.label ?: name,
-                        name   = server.label ?: name,
-                        url    = fixUrl(direct),
-                        type   = if (direct.contains(".m3u8")) ExtractorLinkType.M3U8 else ExtractorLinkType.VIDEO
-                    ) {
-                        this.headers = mapOf("Referer" to "${mainUrl}/")
-                        this.quality = Qualities.Unknown.value
-                    }
-                )
-                continue
+            val streamUrl = server.streamUrl
+            if (!streamUrl.isNullOrBlank()) {
+                val resolve   = runCatching {
+                    app.get(fixUrl(streamUrl), referer = data, interceptor = interceptor).parsedSafe<CZStream>()
+                }.getOrNull()
+
+                val qualities = resolve?.urls.orEmpty().filter { !it.url.isNullOrBlank() }
+                for (quality in qualities) {
+                    val link = quality.url ?: continue
+                    callback.invoke(
+                        newExtractorLink(
+                            source = server.label ?: name,
+                            name   = "${server.label ?: name} ${quality.label ?: ""}".trim(),
+                            url    = fixUrl(link),
+                            type   = ExtractorLinkType.M3U8
+                        ) {
+                            this.headers = mapOf("Referer" to "${mainUrl}/")
+                            this.quality = Qualities.Unknown.value
+                        }
+                    )
+                    found = true
+                }
+                if (qualities.isNotEmpty()) continue
+
+                val direct = resolve?.url
+                if (!direct.isNullOrBlank()) {
+                    callback.invoke(
+                        newExtractorLink(
+                            source = server.label ?: name,
+                            name   = server.label ?: name,
+                            url    = fixUrl(direct),
+                            type   = if (direct.contains(".m3u8")) ExtractorLinkType.M3U8 else ExtractorLinkType.VIDEO
+                        ) {
+                            this.headers = mapOf("Referer" to "${mainUrl}/")
+                            this.quality = Qualities.Unknown.value
+                        }
+                    )
+                    found = true
+                    continue
+                }
             }
 
             // SibNet gömülü video adresi
             val videoId = server.videoId
             if (server.type.equals("sibnet", true) && !videoId.isNullOrBlank()) {
-                loadExtractor(
-                    "https://video.sibnet.ru/shares/video.php?video_id=$videoId",
-                    "${mainUrl}/",
-                    subtitleCallback,
-                    callback
-                )
+                if (loadExtractor(
+                        "https://video.sibnet.ru/shares/video.php?video_id=$videoId",
+                        "${mainUrl}/",
+                        subtitleCallback
+                    ) { link ->
+                        found = true
+                        callback(link)
+                    }) {
+                    found = true
+                }
             }
         }
 
@@ -233,10 +273,15 @@ class CizgiMax : MainAPI() {
         for (frame in Jsoup.parse(html).select("iframe[src]")) {
             val src = frame.attr("src").trim()
             if (src.isBlank()) continue
-            loadExtractor(fixUrl(src), "${mainUrl}/", subtitleCallback, callback)
+            if (loadExtractor(fixUrl(src), "${mainUrl}/", subtitleCallback) { link ->
+                    found = true
+                    callback(link)
+                }) {
+                found = true
+            }
         }
 
-        Log.d("CZGM", "servers » ${servers.size} (data » $data)")
-        return true
+        Log.d("CZGM", "servers » ${servers.size} found » $found (data » $data)")
+        return found
     }
 }

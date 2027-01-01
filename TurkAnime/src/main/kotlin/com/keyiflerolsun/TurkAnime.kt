@@ -1,87 +1,92 @@
 // ! Bu araç @keyiflerolsun tarafından | @KekikAkademi için yazılmıştır.
+// ! 2026-12: Yeni turkanime.live (Tailwind + streamcorecdn.com) temasi icin guncellendi.
 
 package com.keyiflerolsun
 
-import android.util.Log
-import org.jsoup.nodes.Element
-import org.jsoup.nodes.Document
+import android.util.Base64
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties
+import com.fasterxml.jackson.annotation.JsonProperty
 import com.lagradost.cloudstream3.*
 import com.lagradost.cloudstream3.utils.*
-import android.util.Base64
-import com.lagradost.cloudstream3.extractors.helper.AesHelper
+import org.jsoup.nodes.Element
+import java.net.URLEncoder
 
 class TurkAnime : MainAPI() {
     override var mainUrl              = "https://turkanime.live"
     override var name                 = "TurkAnime"
     override val hasMainPage          = true
     override var lang                 = "tr"
-    override val hasQuickSearch       = false
+    override val hasQuickSearch       = true
     override val supportedTypes       = setOf(TvType.Anime)
 
     override val mainPage = mainPageOf(
-        "${mainUrl}/anime-turu/1/Aksiyon"                                   to "Aksiyon",
-        "${mainUrl}/anime-turu/3/Arabalar"                                  to "Arabalar",
-        "${mainUrl}/anime-turu/38/Askeri"                                   to "Askeri",
-        "${mainUrl}/anime-turu/5/Avangard"                                  to "Avangard",
-        "${mainUrl}/anime-turu/24/Bilim_Kurgu"                              to "Bilim Kurgu",
-        "${mainUrl}/anime-turu/16/B%C3%BCy%C3%BC"                           to "Büyü",
-        "${mainUrl}/anime-turu/15/%C3%87ocuklar"                            to "Çocuklar",
-        "${mainUrl}/anime-turu/37/Do%C4%9Fa%C3%BCst%C3%BC_G%C3%BC%C3%A7ler" to "Doğaüstü Güçler",
-        "${mainUrl}/anime-turu/17/D%C3%B6v%C3%BC%C5%9F_Sanatlar%C4%B1"      to "Dövüş Sanatları",
-        "${mainUrl}/anime-turu/8/Dram"                                      to "Dram",
-        "${mainUrl}/anime-turu/9/Ecchi"                                     to "Ecchi",
-        "${mainUrl}/anime-turu/10/Fantastik"                                to "Fantastik",
-        "${mainUrl}/anime-turu/41/Gerilim"                                  to "Gerilim",
-        "${mainUrl}/anime-turu/7/Gizem"                                     to "Gizem",
-        "${mainUrl}/anime-turu/35/Harem"                                    to "Harem",
-        "${mainUrl}/anime-turu/43/Josei"                                    to "Josei",
-        "${mainUrl}/anime-turu/4/Komedi"                                    to "Komedi",
-        "${mainUrl}/anime-turu/14/Korku"                                    to "Korku",
-        "${mainUrl}/anime-turu/2/Macera"                                    to "Macera",
-        "${mainUrl}/anime-turu/18/Mecha"                                    to "Mecha",
-        "${mainUrl}/anime-turu/19/M%C3%BCzik"                               to "Müzik",
-        "${mainUrl}/anime-turu/23/Okul"                                     to "Okul",
-        "${mainUrl}/anime-turu/11/Oyun"                                     to "Oyun",
-        "${mainUrl}/anime-turu/20/Parodi"                                   to "Parodi",
-        "${mainUrl}/anime-turu/39/Polisiye"                                 to "Polisiye",
-        "${mainUrl}/anime-turu/40/Psikolojik"                               to "Psikolojik",
-        "${mainUrl}/anime-turu/22/Romantizm"                                to "Romantizm",
-        "${mainUrl}/anime-turu/21/Samuray"                                  to "Samuray",
-        "${mainUrl}/anime-turu/42/Seinen"                                   to "Seinen",
-        "${mainUrl}/anime-turu/6/%C5%9Eeytanlar"                            to "Şeytanlar",
-        "${mainUrl}/anime-turu/25/Shoujo"                                   to "Shoujo",
-        "${mainUrl}/anime-turu/26/Shoujo_Ai"                                to "Shoujo Ai",
-        "${mainUrl}/anime-turu/27/Shounen"                                  to "Shounen",
-        "${mainUrl}/anime-turu/28/Shounen_Ai"                               to "Shounen Ai",
-        "${mainUrl}/anime-turu/30/Spor"                                     to "Spor",
-        "${mainUrl}/anime-turu/31/S%C3%BCper_G%C3%BC%C3%A7ler"              to "Süper Güçler",
-        "${mainUrl}/anime-turu/13/Tarihi"                                   to "Tarihi",
-        "${mainUrl}/anime-turu/29/Uzay"                                     to "Uzay",
-        "${mainUrl}/anime-turu/32/Vampir"                                   to "Vampir",
-        "${mainUrl}/anime-turu/33/Yaoi"                                     to "Yaoi",
-        "${mainUrl}/anime-turu/36/Ya%C5%9Famdan_Kesitler"                   to "Yaşamdan Kesitler",
-        "${mainUrl}/anime-turu/34/Yuri"                                     to "Yuri",
+        "${mainUrl}/animeler"  to "Animeler",
+        "${mainUrl}/diziler"   to "Diziler",
+        "${mainUrl}/filmler"   to "Filmler",
+        "${mainUrl}/bolumler"  to "Son Bölümler",
     )
 
     override suspend fun getMainPage(page: Int, request: MainPageRequest): HomePageResponse {
-        val document = app.get(request.data).document
-        val home     = document.select("div#orta-icerik div.panel").mapNotNull { it.toMainPageResult() }
+        val url = if (page <= 1) request.data else "${request.data}?page=$page"
+        val document = app.get(url).document
 
-        return newHomePageResponse(request.name, home)
+        val isEpisodes = request.data.endsWith("/bolumler")
+        val home = if (isEpisodes) {
+            document.select("a[href*='/bolum/']").mapNotNull { it.toEpisodeCardResult() }.distinctBy { it.url }
+        } else {
+            document.select("div#anime-grid-container a[href], a.group[href*='/dizi/'], a.group[href*='/film/']")
+                .mapNotNull { it.toGridResult() }
+                .distinctBy { it.url }
+        }
+
+        val hasNext = document.selectFirst("a[href*='page=${page + 1}']") != null
+        return newHomePageResponse(request.name, home, hasNext = hasNext)
     }
 
-    private fun Element.toMainPageResult(): SearchResponse? {
-        val title     = this.selectFirst("div.panel-title a")?.text() ?: return null
-        val href      = fixUrlNull(this.selectFirst("div.panel-title a")?.attr("href")) ?: return null
-        val posterUrl = fixUrlNull(this.selectFirst("img")?.attr("data-src"))
+    private fun Element.toGridResult(): SearchResponse? {
+        val href = fixUrlNull(attr("href")) ?: return null
+        if (!href.contains("/dizi/") && !href.contains("/film/")) return null
 
-        return newAnimeSearchResponse(title, href, TvType.Anime) { this.posterUrl = posterUrl }
+        val img = selectFirst("img")
+        val title = selectFirst("h3, h2, div.font-semibold, p.font-medium")?.text()?.trim()
+            ?.takeIf { it.isNotBlank() }
+            ?: img?.attr("alt")?.trim()?.takeIf { it.isNotBlank() }
+            ?: href.substringAfterLast("/").replace("-", " ")
+        val posterUrl = fixUrlNull(img?.attr("src")?.takeIf { it.isNotBlank() } ?: img?.attr("data-src"))
+
+        return newAnimeSearchResponse(title, href, TvType.Anime) {
+            this.posterUrl = posterUrl
+        }
+    }
+
+    private fun Element.toEpisodeCardResult(): SearchResponse? {
+        val href = fixUrlNull(attr("href")) ?: return null
+        val slug = Regex("""/bolum/([a-z0-9-]+)-\d+-sezon-\d+-bolum""", RegexOption.IGNORE_CASE)
+            .find(href)?.groupValues?.get(1) ?: return null
+        val seriesUrl = "${mainUrl}/dizi/$slug"
+        val img = selectFirst("img")
+        val title = selectFirst("h3, h2, div.font-semibold")?.text()?.trim()
+            ?.takeIf { it.isNotBlank() }
+            ?: img?.attr("alt")?.trim()?.takeIf { it.isNotBlank() }
+            ?: slug.replace("-", " ")
+        val posterUrl = fixUrlNull(img?.attr("src")?.takeIf { it.isNotBlank() } ?: img?.attr("data-src"))
+
+        return newAnimeSearchResponse(title, seriesUrl, TvType.Anime) {
+            this.posterUrl = posterUrl
+        }
     }
 
     override suspend fun search(query: String): List<SearchResponse> {
-        val document = app.post("${mainUrl}/arama", data=mapOf("arama" to query)).document
-
-        return document.select("div#orta-icerik div.panel").mapNotNull { it.toMainPageResult() }
+        val encoded = URLEncoder.encode(query.trim(), "UTF-8")
+        val resp = app.get("${mainUrl}/api/search.php?q=$encoded").parsedSafe<SearchResp>() ?: return emptyList()
+        return resp.results.mapNotNull { item ->
+            val slug = item.slug?.takeIf { it.isNotBlank() } ?: return@mapNotNull null
+            val title = item.title?.takeIf { it.isNotBlank() } ?: return@mapNotNull null
+            val path = if (item.type.equals("movie", true)) "/film/$slug" else "/dizi/$slug"
+            newAnimeSearchResponse(title, "${mainUrl}$path", TvType.Anime) {
+                this.posterUrl = fixUrlNull(item.poster)
+            }
+        }
     }
 
     override suspend fun quickSearch(query: String): List<SearchResponse> = search(query)
@@ -89,155 +94,142 @@ class TurkAnime : MainAPI() {
     override suspend fun load(url: String): LoadResponse? {
         val document = app.get(url).document
 
-        val title       = document.selectFirst("div#detayPaylas div.panel-title")?.text()?.trim() ?: return null
-        val poster      = fixUrlNull(document.selectFirst("div#detayPaylas div.imaj img")?.attr("data-src"))
-        val description = document.selectFirst("div#detayPaylas p.ozet")?.text()?.trim()
-        val year        = document.selectFirst("div#detayPaylas a[href*='yil/']")?.attr("href")?.substringAfter("yil/")?.toIntOrNull()
-        val tags        = document.select("div#animedetay a[href*='anime-turu']").map { it.text() }
+        val title = document.selectFirst("h1")?.text()?.trim()?.takeIf { it.isNotBlank() }
+            ?: document.selectFirst("meta[property='og:title']")?.attr("content")?.substringBefore("|")?.trim()
+            ?: return null
+        val poster = fixUrlNull(document.selectFirst("meta[property='og:image']")?.attr("content"))
+            ?: fixUrlNull(document.selectFirst("img[src*='/uploads/content/']")?.attr("src"))
+        val description = document.selectFirst("meta[property='og:description']")?.attr("content")?.trim()
+            ?: document.selectFirst("meta[name='description']")?.attr("content")?.trim()
+        val year = Regex("""\b(19|20)\d{2}\b""").find(document.select("span, div.text-sm").text())?.value?.toIntOrNull()
 
-        val bolumlerUrl = fixUrlNull(document.selectFirst("a[data-url*='ajax/bolumler&animeId=']")?.attr("data-url")) ?: return null
-        val bolumlerDoc = app.get(
-            bolumlerUrl,
-            headers = mapOf(
-                "X-Requested-With" to "XMLHttpRequest",
-                "token"            to document.selectFirst("meta[name='_token']")!!.attr("content")
-            ),
-            cookies = mapOf("yasOnay" to "1")
-        ).document
+        val episodes = document.select("a[href*='/bolum/']")
+            .mapNotNull { a ->
+                val epHref = fixUrlNull(a.attr("href")) ?: return@mapNotNull null
+                val m = Regex("""-(\d+)-sezon-(\d+)-bolum""", RegexOption.IGNORE_CASE).find(epHref)
+                val season = m?.groupValues?.get(1)?.toIntOrNull() ?: 1
+                val epNum = m?.groupValues?.get(2)?.toIntOrNull()
+                val epName = a.selectFirst("span.font-medium, h4, h3")?.text()?.trim()
+                    ?.takeIf { it.isNotBlank() }
+                    ?: if (epNum != null) "$season. Sezon $epNum. Bölüm" else a.text().trim()
+                newEpisode(epHref) {
+                    this.name = epName
+                    this.season = season
+                    this.episode = epNum
+                }
+            }
+            .distinctBy { it.data }
 
-        val episodes = bolumlerDoc.select("div#bolum-list li").mapNotNull {
-            val epHref    = fixUrlNull(it.selectFirst("a[href*='/video/']")?.attr("href")) ?: return@mapNotNull null
-            val epName    = it.selectFirst("span.bolumAdi")?.text()?.trim() ?: return@mapNotNull null
-            val epSeason  = 1
-            val epTitle   = it.selectFirst("a[href*='/video/']")?.attr("title")?.trim() ?: return@mapNotNull null
-            val epEpisode = Regex("""(\d+). Bölüm""").find(epTitle)?.groupValues?.get(1)?.toIntOrNull() ?: 1
-
-            newEpisode(epHref) {
-                this.name = epName
-                this.season = epSeason
-                this.episode = epEpisode
+        if (episodes.isEmpty() || url.contains("/film/")) {
+            return newMovieLoadResponse(title, url, TvType.Anime, url) {
+                this.posterUrl = poster
+                this.plot = description
+                this.year = year
             }
         }
 
         return newTvSeriesLoadResponse(title, url, TvType.Anime, episodes) {
             this.posterUrl = poster
-            this.plot      = description
-            this.year      = year
-            this.tags      = tags
+            this.plot = description
+            this.year = year
         }
     }
 
-    private suspend fun iframe2AesLink(iframe: String): String? {
-        var aesData = iframe.substringAfter("embed/#/url/").substringBefore("?status")
-        aesData     = String(Base64.decode(aesData, Base64.DEFAULT))
+    override suspend fun loadLinks(
+        data: String,
+        isCasting: Boolean,
+        subtitleCallback: (SubtitleFile) -> Unit,
+        callback: (ExtractorLink) -> Unit
+    ): Boolean {
+        val html = app.get(data).text
 
-        val aesKey  = "710^8A@3@>T2}#zN5xK?kR7KNKb@-A!LzYL5~M1qU0UfdWsZoBm4UUat%}ueUv6E--*hDPPbH7K2bp9^3o41hw,khL:}Kx8080@M"
-        val aesLink = AesHelper.cryptoAESHandler(aesData, aesKey.toByteArray(), false)?.replace("\\", "") ?: throw ErrorLoadingException("failed to decrypt")
-
-        return fixUrlNull(aesLink.replace("\"", ""))
-    }
-
-    private suspend fun iframe2Load(document: Document, @Suppress("UNUSED_PARAMETER") iframe: String, subtitleCallback: (SubtitleFile) -> Unit, callback: (ExtractorLink) -> Unit) {
-        // val mainVideo = iframe2AesLink(iframe)
-        // if (mainVideo != null) {
-        //     val mainKey = mainVideo.split("/").last()
-        //     val mainAPI = app.get(
-        //         "${mainUrl}/sources/${mainKey}/true",
-        //         headers = mapOf(
-        //             "Content-Type"     to "application/json",
-        //             "X-Requested-With" to "XMLHttpRequest",
-        //             "Csrf-Token"       to "EqdGHqwZJvydjfbmuYsZeGvBxDxnQXeARRqUNbhRYnPEWqdDnYFEKVBaUPCAGTZA",
-        //             "Connection"       to "keep-alive",
-        //             "Sec-Fetch-Dest"   to "empty",
-        //             "Sec-Fetch-Mode"   to "cors",
-        //             "Sec-Fetch-Site"   to "same-origin",
-        //             "Pragma"           to "no-cache",
-        //             "Cache-Control"    to "no-cache",
-        //         ),
-        //         referer = mainVideo,
-        //         cookies = mapOf("yasOnay" to "1")
-        //     ).text
-
-        //     val m3uLink = fixUrlNull(Regex("""file\":\"([^\"]+)""").find(mainAPI)?.groupValues?.get(1)?.replace("\\", ""))
-        //     Log.d("TRANM", "m3uLink » ${m3uLink}")
-
-        //     if (m3uLink != null) {
-        //         callback.invoke(
-        //             ExtractorLink(
-        //                 source  = this.name,
-        //                 name    = this.name,
-        //                 url     = m3uLink,
-        //                 referer = "${mainVideo}",
-        //                 quality = Qualities.Unknown.value,
-        //                 isM3u8  = true,
-        //             )
-        //         )
-        //     }
-        // }
-
-        for (button in document.select("button[onclick*='ajax/videosec']")) {
-            val butonLink = fixUrlNull(button.attr("onclick").substringAfter("IndexIcerik('").substringBefore("'")) ?: continue
-            val butonName = button.ownText().trim()
-            val subDoc    = app.get(butonLink, headers=mapOf("X-Requested-With" to "XMLHttpRequest")).document
-
-            val subFrame  = fixUrlNull(subDoc.selectFirst("iframe")?.attr("src")) ?: continue
-            val subLink   = iframe2AesLink(subFrame) ?: continue
-            Log.d("TRANM", "$butonName » $subLink")
-
-            loadExtractor(subLink, "${mainUrl}/", subtitleCallback, callback)
+        // Yeni tema: const encodedContent = '<base64(<iframe>)>'
+        val iframeUrls = linkedSetOf<String>()
+        Regex("""encodedContent\s*=\s*['"]([A-Za-z0-9+/=]{20,})['"]""").findAll(html).forEach { m ->
+            val decoded = runCatching {
+                String(Base64.decode(m.groupValues[1], Base64.DEFAULT), Charsets.UTF_8)
+            }.getOrNull().orEmpty()
+            Regex("""<iframe[^>]*\ssrc=["']([^"']+)["']""", RegexOption.IGNORE_CASE).findAll(decoded).forEach { im ->
+                fixUrlNull(im.groupValues[1])?.let { iframeUrls.add(it) }
+            }
         }
-    }
-override suspend fun loadLinks(data: String, isCasting: Boolean, subtitleCallback: (SubtitleFile) -> Unit, callback: (ExtractorLink) -> Unit): Boolean {
-    Log.d("TRANM", "data » $data")
-    val document = app.get(data).document
 
-    val iframeElement = document.selectFirst("iframe")
-    val iframe = fixUrlNull(iframeElement?.attr("src"))
+        // Sayfada dogrudan streamcorecdn veya baska iframe varsa ekle
+        Regex("""<iframe[^>]*\ssrc=["'](https?://[^"']+)["']""", RegexOption.IGNORE_CASE).findAll(html).forEach { im ->
+            val u = im.groupValues[1]
+            if (!u.contains("a-ads") && !u.contains("googlesyndication")) iframeUrls.add(u)
+        }
 
-    if (iframe == null || iframe.contains("a-ads.com")) {
-        val buttons = document.select("button[onclick*='IndexIcerik']")
+        var found = false
+        for (iframe in iframeUrls) {
+            if (iframe.contains("streamcorecdn.com", ignoreCase = true)) {
+                val playerHtml = runCatching {
+                    app.get(iframe, referer = "${mainUrl}/").text
+                }.getOrNull() ?: continue
 
-        for (button in buttons) {
-            val onclickAttr = button.attr("onclick")
-            val subLink = onclickAttr.substringAfter("IndexIcerik('").substringBefore("'")
-                .takeIf { it.isNotBlank() }
-                ?.let { fixUrlNull(it) } ?: continue
-
-            Log.d("TRANM", "Extra seçici ile alınan link: $subLink")
-
-            val subResponse = app.get(subLink, headers = mapOf("X-Requested-With" to "XMLHttpRequest"))
-            val subHtml = subResponse.body?.string().orEmpty()
-
-            val subDoc = org.jsoup.Jsoup.parse(subHtml, subLink)
-
-            // Önce artplayer-app içindeki data-url kontrol edilir
-            val dataUrl = subDoc.selectFirst("div.artplayer-app")?.attr("data-url")
-            if (dataUrl != null && dataUrl.endsWith(".m3u8")) {
-                Log.d("TRANM", "M3U8 data-url bulundu: $dataUrl")
-                callback(
-                    newExtractorLink(
-                        name = "TurkAnime",
-                        source = "TurkAnime",
-                        url = dataUrl,
-                        type = ExtractorLinkType.M3U8
+                val origin = Regex("""^(https?://[^/]+)""").find(iframe)?.groupValues?.get(1) ?: "https://streamcorecdn.com"
+                val srcRel = Regex("""\bsrc\s*:\s*"([^"]+\.m3u8[^"]*)"""").find(playerHtml)
+                    ?.groupValues?.get(1)?.replace("\\/", "/")
+                if (!srcRel.isNullOrBlank()) {
+                    val m3uUrl = if (srcRel.startsWith("http")) srcRel else "$origin/${srcRel.trimStart('/')}"
+                    callback.invoke(
+                        newExtractorLink(
+                            source = this.name,
+                            name = this.name,
+                            url = m3uUrl,
+                            type = ExtractorLinkType.M3U8
                         ) {
-                        quality = Qualities.Unknown.value
-                        headers = mapOf("Referer" to subLink)
-            }
-                )
-                continue
-            }
+                            this.referer = "$origin/"
+                            this.headers = mapOf("Referer" to "$origin/")
+                            this.quality = Qualities.Unknown.value
+                        }
+                    )
+                    found = true
+                }
 
-            // Eğer data-url yoksa iframe'e fallback yap
-            val subFrame = fixUrlNull(subDoc.selectFirst("iframe")?.attr("src")) ?: continue
-            Log.d("TRANM", "subFrame » $subFrame")
-
-            iframe2Load(subDoc, subFrame, subtitleCallback, callback)
+                // Altyazilar: hlsStorageDomain + hlsBasePath + tracksData.subtitles[].url
+                val storageDomain = Regex("""hlsStorageDomain\s*:\s*"([^"]+)"""").find(playerHtml)
+                    ?.groupValues?.get(1)?.replace("\\/", "/")?.trimEnd('/')
+                val basePath = Regex("""hlsBasePath\s*:\s*"([^"]+)"""").find(playerHtml)
+                    ?.groupValues?.get(1)?.replace("\\/", "/")?.trim('/')
+                val subsBlock = Regex(""""subtitles"\s*:\s*\[(.*?)]""").find(playerHtml)?.groupValues?.get(1).orEmpty()
+                if (!storageDomain.isNullOrBlank() && subsBlock.isNotBlank()) {
+                    Regex(""""name"\s*:\s*"([^"]+)"[^}]*"url"\s*:\s*"([^"]+)"""").findAll(subsBlock).forEach { sm ->
+                        val lang = unescapeUnicode(sm.groupValues[1])
+                        val subRel = sm.groupValues[2].replace("\\/", "/").trimStart('/')
+                        val subUrl = if (subRel.startsWith("http")) subRel
+                        else if (!basePath.isNullOrBlank()) "$storageDomain/$basePath/$subRel"
+                        else "$storageDomain/$subRel"
+                        subtitleCallback.invoke(SubtitleFile(lang, subUrl))
+                    }
+                }
+            } else {
+                if (loadExtractor(iframe, "${mainUrl}/", subtitleCallback) { link ->
+                        found = true
+                        callback(link)
+                    }) {
+                    found = true
+                }
+            }
         }
-    } else {
-        iframe2Load(document, iframe, subtitleCallback, callback)
+
+        return found
     }
 
-    return true
-}
+    private fun unescapeUnicode(value: String): String =
+        Regex("""\\u([0-9a-fA-F]{4})""").replace(value) { m ->
+            m.groupValues[1].toInt(16).toChar().toString()
+        }
+
+    @JsonIgnoreProperties(ignoreUnknown = true)
+    data class SearchResp(@JsonProperty("results") val results: List<SearchEntry> = emptyList())
+
+    @JsonIgnoreProperties(ignoreUnknown = true)
+    data class SearchEntry(
+        @JsonProperty("id") val id: Int = 0,
+        @JsonProperty("title") val title: String? = null,
+        @JsonProperty("type") val type: String? = null,
+        @JsonProperty("slug") val slug: String? = null,
+        @JsonProperty("poster") val poster: String? = null
+    )
 }

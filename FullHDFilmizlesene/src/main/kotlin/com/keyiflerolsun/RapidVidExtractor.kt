@@ -17,10 +17,16 @@ open class RapidVid : ExtractorApi() {
         val extRef   = referer ?: ""
         val videoReq = app.get(url, referer = extRef).text
 
-        // Yeni oynatici: window._p8='...' -> reverse + iki kat base64 + karakter kaydirma
+        // 2026-12 oynatici: sources = [{"file": av('...')}] (av() = reverse + base64 + K9L shift + base64)
+        val avPayload  = Regex("""["']?file["']?\s*:\s*av\(\s*['"]([^'"]+)['"]\s*\)""").find(videoReq)?.groupValues?.get(1)
+            ?: Regex("""\bav\(\s*['"]([A-Za-z0-9+/=]{30,})['"]\s*\)""").find(videoReq)?.groupValues?.get(1)
+        val avDecoded  = avPayload?.let { decodeP8(it) }?.trim()?.takeIf { it.startsWith("http") }
+
+        // Eski p8 oynatici: window._p8='...' -> JSON {"cm":"..."}
         val p8Payload  = Regex("""window\._p8\s*=\s*'([^']+)'""").find(videoReq)?.groupValues?.get(1)
         val p8Json     = p8Payload?.let { decodeP8(it) }
-        val decoded    = p8Json?.let { Regex(""""cm"\s*:\s*"([^"]+)"""").find(it)?.groupValues?.get(1)?.replace("\\/", "/") }
+        val decoded    = avDecoded
+            ?: p8Json?.let { Regex(""""cm"\s*:\s*"([^"]+)"""").find(it)?.groupValues?.get(1)?.replace("\\/", "/") }
             ?: decodeLegacy(videoReq)
 
         if (decoded.isNullOrBlank()) throw ErrorLoadingException("File not found")
@@ -74,10 +80,17 @@ open class RapidVid : ExtractorApi() {
 
     /** Eski oynatici: file:"..." veya eval(packer) varyanti */
     private fun decodeLegacy(videoReq: String): String? {
-        Regex(""""file": "(.*)","""").find(videoReq)?.groupValues?.get(1)?.let { extractedValue ->
-            if (!extractedValue.contains("\\x")) return extractedValue.replace("\\", "")
-            val bytes = extractedValue.split("\\x").filter { it.isNotEmpty() }.map { it.toInt(16).toByte() }.toByteArray()
-            return String(bytes, Charsets.UTF_8)
+        Regex(""""file"\s*:\s*"([^"]+)"""").findAll(videoReq).forEach { match ->
+            val extractedValue = match.groupValues[1]
+            if (extractedValue.contains(".vtt", true) || extractedValue.contains(".srt", true)) return@forEach
+            if (!extractedValue.contains("\\x")) {
+                val cleaned = extractedValue.replace("\\", "")
+                if (cleaned.startsWith("http")) return cleaned
+            } else {
+                val bytes = extractedValue.split("\\x").filter { it.isNotEmpty() }.map { it.toInt(16).toByte() }.toByteArray()
+                val str = String(bytes, Charsets.UTF_8)
+                if (str.startsWith("http")) return str
+            }
         }
 
         val evalJWSsetup = Regex("""\};\s*(eval\(function[\s\S]*?)var played = \d+;""").find(videoReq)?.groupValues?.get(1)

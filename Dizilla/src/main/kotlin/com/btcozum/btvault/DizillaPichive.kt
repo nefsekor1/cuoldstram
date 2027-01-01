@@ -48,11 +48,17 @@ object DizillaPichive {
         return try { JSONObject(json) } catch (e: Exception) { null }
     }
 
-    suspend fun resolve(iframeUrl: String, subtitleCallback: (SubtitleFile) -> Unit, callback: (ExtractorLink) -> Unit): Boolean {
+    suspend fun resolve(
+        iframeUrl: String,
+        subtitleCallback: (SubtitleFile) -> Unit,
+        callback: (ExtractorLink) -> Unit,
+        pageReferer: String = "https://dizilla.so/"
+    ): Boolean {
         val origin = Regex("""^(https?://[^/]+)""").find(iframeUrl)?.groupValues?.get(1) ?: return false
-        val referer = "$origin/"
+        val iframeReferer = pageReferer.ifBlank { "$origin/" }
+        val streamReferer = "$origin/"
         val html = try {
-            app.get(iframeUrl, headers = mapOf("User-Agent" to USER_AGENT, "Referer" to referer)).text
+            app.get(iframeUrl, headers = mapOf("User-Agent" to USER_AGENT, "Referer" to iframeReferer)).text
         } catch (e: Exception) { return false }
         val config = extractConfig(html) ?: return false
         val gateN = config.optJSONObject("gate")?.optString("n").orEmpty()
@@ -68,9 +74,9 @@ object DizillaPichive {
                 val url = if (suffix.isEmpty()) master else master + suffix
                 callback.invoke(
                     newExtractorLink(source = "Dizilla", name = quality, url = url, type = ExtractorLinkType.M3U8) {
-                        this.referer = referer
+                        this.referer = streamReferer
                         this.quality = Qualities.Unknown.value
-                        this.headers = mapOf("User-Agent" to USER_AGENT, "Referer" to referer)
+                        this.headers = mapOf("User-Agent" to USER_AGENT, "Referer" to streamReferer)
                     }
                 )
                 found = true

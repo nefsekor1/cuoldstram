@@ -60,13 +60,27 @@ class YabanciDizi : MainAPI() {
     class CloudflareInterceptor(private val cloudflareKiller: CloudflareKiller): Interceptor {
         override fun intercept(chain: Interceptor.Chain): Response {
             val request  = chain.request()
-            val response = chain.proceed(request)
-            val doc      = Jsoup.parse(response.peekBody(1024 * 1024).string())
-
-            if (doc.text().contains("Güvenlik taramasından geçiriliyorsunuz. Lütfen bekleyiniz..")) {
-                return cloudflareKiller.intercept(chain)
+            val response = try {
+                chain.proceed(request)
+            } catch (_: Throwable) {
+                return chain.proceed(request)
             }
-
+            val isCf = try {
+                response.code in listOf(403, 503) ||
+                    response.peekBody(4096).string().let {
+                        it.contains("Güvenlik taramasından") || it.contains("Just a moment")
+                    }
+            } catch (_: Throwable) {
+                false
+            }
+            if (isCf) {
+                response.close()
+                return try {
+                    cloudflareKiller.intercept(chain)
+                } catch (_: Throwable) {
+                    chain.proceed(request)
+                }
+            }
             return response
         }
     }
@@ -74,7 +88,6 @@ class YabanciDizi : MainAPI() {
     override val mainPage = mainPageOf(
         "${mainUrl}/dizi/tur/aile-izle" to "Aile",
         "${mainUrl}/dizi/tur/aksiyon-izle-1" to "Aksiyon",
-        "${mainUrl}/dizi/tur/bilim-kurgu-izle-1" to "Bilim Kurgu",
         "${mainUrl}/dizi/tur/belgesel" to "Belgesel",
         "${mainUrl}/dizi/tur/bilim-kurgu-izle-1" to "Bilim Kurgu",
         "${mainUrl}/dizi/tur/dram-izle" to "Dram",
@@ -84,14 +97,14 @@ class YabanciDizi : MainAPI() {
         "${mainUrl}/dizi/tur/komedi-izle" to "Komedi",
         "${mainUrl}/dizi/tur/korku-izle" to "Korku",
         "${mainUrl}/dizi/tur/macera-izle" to "Macera",
-        "${mainUrl}/dizi/tur/romantik-izle-1" to "Dram",
+        "${mainUrl}/dizi/tur/romantik-izle-1" to "Romantik",
         "${mainUrl}/dizi/tur/suc" to "Suç",
         "${mainUrl}/dizi/tur/kore-dizileri" to "Kore Dizileri",
         "${mainUrl}/dizi/tur/stand-up" to "Stand Up",
     )
 
     override suspend fun getMainPage(page: Int, request: MainPageRequest): HomePageResponse {
-        val document = app.get("${request.data}/${page}").document
+        val document = app.get("${request.data}/${page}", interceptor = interceptor).document
         val home = document.select("div.mofy-movbox").mapNotNull { it.toSearchResult() }
 
         return newHomePageResponse(request.name, home)
@@ -152,7 +165,7 @@ class YabanciDizi : MainAPI() {
             "Accept" to "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7",
             "User-Agent" to "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
         )
-        val document = app.get(url, referer = mainUrl, headers = headers).document
+        val document = app.get(url, referer = mainUrl, headers = headers, interceptor = interceptor).document
 
         val title = document.selectFirst("h1.page-title")?.text()?.trim() ?: "Title"
         val poster = fixUrlNull(document.selectFirst("div#series-profile-wrapper img")?.attr("src"))
@@ -225,7 +238,7 @@ class YabanciDizi : MainAPI() {
         callback: (ExtractorLink) -> Unit
     ): Boolean {
         Log.d("YBD", "data » ${data}")
-        val document = app.get(data).document
+        val document = app.get(data, interceptor = interceptor).document
         val timestampMillis = (System.currentTimeMillis() - 50000)
         var dilAd = ""
         document.select("div#series-tabs a").forEachIndexed { index, it ->
@@ -239,7 +252,7 @@ class YabanciDizi : MainAPI() {
                 "X-Requested-With" to "XMLHttpRequest"),
                 data = mapOf("lang" to dataType, "episode" to dataEid, "type" to "langTab"), interceptor = interceptor).parsedSafe<Series>()
             Log.d("YBD", "dataEidDoc -> $doc")
-            val doca = Jsoup.parse(doc!!.data)
+            val doca = Jsoup.parse(doc?.data ?: return@forEachIndexed)
             doca.select("div.item").forEach {
                 val name = it.text()
                 Log.d("YBD", name)

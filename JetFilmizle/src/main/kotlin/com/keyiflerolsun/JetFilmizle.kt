@@ -127,7 +127,25 @@ class JetFilmizle : MainAPI() {
         val isSeries = url.contains("/dizi/")
 
         if (isSeries) {
-            return newTvSeriesLoadResponse(title, url, TvType.TvSeries, emptyList()) {
+            // Dizilerde bolumler button.episode-btn.player-source-btn[data-season][data-episode] olarak veriliyor
+            val epPairs = document.select(".player-source-btn[data-season][data-episode]")
+                .mapNotNull { btn ->
+                    val s = btn.attr("data-season").trim().toIntOrNull() ?: return@mapNotNull null
+                    val e = btn.attr("data-episode").trim().toIntOrNull() ?: return@mapNotNull null
+                    s to e
+                }
+                .distinct()
+                .sortedWith(compareBy<Pair<Int, Int>> { it.first }.thenBy { it.second })
+
+            val episodes = epPairs.map { (s, e) ->
+                newEpisode("$url#ep=$s:$e") {
+                    this.name    = "$s. Sezon $e. Bölüm"
+                    this.season  = s
+                    this.episode = e
+                }
+            }
+
+            return newTvSeriesLoadResponse(title, url, TvType.TvSeries, episodes) {
                 this.posterUrl = poster
                 this.year      = year
                 this.plot      = description
@@ -163,12 +181,24 @@ class JetFilmizle : MainAPI() {
         subtitleCallback: (SubtitleFile) -> Unit,
         callback: (ExtractorLink) -> Unit
     ): Boolean {
-        val document = app.get(data, interceptor = interceptor).document
-        val filmId   = document.selectFirst("input[name=film_id]")?.attr("value")?.trim().orEmpty()
+        val pageUrl  = data.substringBefore("#")
+        val epMatch  = Regex("""#ep=(\d+):(\d+)""").find(data)
+        val epSeason = epMatch?.groupValues?.get(1)
+        val epNum    = epMatch?.groupValues?.get(2)
+
+        val document = app.get(pageUrl, interceptor = interceptor).document
+        val filmId   = document.selectFirst("input[name=film_id]")?.attr("value")?.trim()
+            ?.takeIf { it.isNotBlank() }
+            ?: document.selectFirst("[data-film-id]")?.attr("data-film-id")?.trim().orEmpty()
         if (filmId.isBlank()) return false
 
         // sayfadaki kaynak butonlari: data-source-index + data-player-type
-        val buttons = document.select(".player-source-btn[data-source-index][data-player-type]")
+        val selector = if (epSeason != null && epNum != null) {
+            ".player-source-btn[data-season=$epSeason][data-episode=$epNum][data-source-index][data-player-type]"
+        } else {
+            ".player-source-btn[data-source-index][data-player-type]"
+        }
+        val buttons = document.select(selector)
             .distinctBy { it.attr("data-source-index") + "|" + it.attr("data-player-type") }
 
         var emitted = 0
@@ -181,7 +211,7 @@ class JetFilmizle : MainAPI() {
             val playerCode = try {
                 app.post(
                     "${mainUrl}/jetplayer",
-                    referer     = data,
+                    referer     = pageUrl,
                     data        = mapOf(
                         "film_id"      to filmId,
                         "source_index" to sourceIdx,
@@ -202,7 +232,7 @@ class JetFilmizle : MainAPI() {
             if (!seen.add(embed)) continue
             if (embed.contains("fragman", true)) continue
 
-            emitted += resolveEmbed(embed, data, subtitleCallback) { link -> callback(link) }
+            emitted += resolveEmbed(embed, pageUrl, subtitleCallback) { link -> callback(link) }
             if (emitted > 0) break
         }
 

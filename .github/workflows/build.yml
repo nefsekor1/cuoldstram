@@ -49,6 +49,7 @@ jobs:
           echo "=== TÜM CS3 DOSYALARI ==="
           find $GITHUB_WORKSPACE/src -name "*.cs3"
           mkdir -p $GITHUB_WORKSPACE/builds
+          rm -f $GITHUB_WORKSPACE/builds/*.cs3
           find $GITHUB_WORKSPACE/src -name "*.cs3" -exec cp -v {} $GITHUB_WORKSPACE/builds/ \;
           if [ -f $GITHUB_WORKSPACE/src/build/plugins.json ]; then
             cp -v $GITHUB_WORKSPACE/src/build/plugins.json $GITHUB_WORKSPACE/builds/plugins.json
@@ -80,19 +81,14 @@ jobs:
           curl -s "https://purge.jsdelivr.net/gh/nefsekor1/cuoldstram@builds/plugins.json" || true
           curl -s "https://purge.jsdelivr.net/gh/nefsekor1/cuoldstram@builds/plugins-v2.json" || true
           curl -s "https://purge.jsdelivr.net/gh/nefsekor1/cuoldstram@builds/plugins-v3.json" || true
-          curl -s "https://purge.jsdelivr.net/gh/nefsekor1/cuoldstram@builds/HDFilmCehennemi.cs3" || true
           curl -s "https://purge.jsdelivr.net/gh/nefsekor1/cuoldstram@builds/DiziBox.cs3" || true
-          curl -s "https://purge.jsdelivr.net/gh/nefsekor1/cuoldstram@builds/FilmMakinesi.cs3" || true
           curl -s "https://purge.jsdelivr.net/gh/nefsekor1/cuoldstram@builds/CanliTV.cs3" || true
           curl -s "https://purge.jsdelivr.net/gh/nefsekor1/cuoldstram@builds/FilmModu.cs3" || true
           curl -s "https://purge.jsdelivr.net/gh/nefsekor1/cuoldstram@builds/TurkAnime.cs3" || true
           curl -s "https://purge.jsdelivr.net/gh/nefsekor1/cuoldstram@builds/AnimeciX.cs3" || true
-          curl -s "https://purge.jsdelivr.net/gh/nefsekor1/cuoldstram@builds/AsyaWatch.cs3" || true
           curl -s "https://purge.jsdelivr.net/gh/nefsekor1/cuoldstram@builds/BelgeselX.cs3" || true
           curl -s "https://purge.jsdelivr.net/gh/nefsekor1/cuoldstram@builds/CizgiMax.cs3" || true
-          curl -s "https://purge.jsdelivr.net/gh/nefsekor1/cuoldstram@builds/DMax.cs3" || true
           curl -s "https://purge.jsdelivr.net/gh/nefsekor1/cuoldstram@builds/DiziGom.cs3" || true
-          curl -s "https://purge.jsdelivr.net/gh/nefsekor1/cuoldstram@builds/DiziMag.cs3" || true
           curl -s "https://purge.jsdelivr.net/gh/nefsekor1/cuoldstram@builds/DiziYou.cs3" || true
           curl -s "https://purge.jsdelivr.net/gh/nefsekor1/cuoldstram@builds/Dizipod.cs3" || true
           curl -s "https://purge.jsdelivr.net/gh/nefsekor1/cuoldstram@builds/FullHDFilmizlesene.cs3" || true
@@ -103,6 +99,5 @@ jobs:
           curl -s "https://purge.jsdelivr.net/gh/nefsekor1/cuoldstram@builds/ResmiYouTube.cs3" || true
           curl -s "https://purge.jsdelivr.net/gh/nefsekor1/cuoldstram@builds/SporTV.cs3" || true
           curl -s "https://purge.jsdelivr.net/gh/nefsekor1/cuoldstram@builds/vavooSpor.cs3" || true
-          curl -s "https://purge.jsdelivr.net/gh/nefsekor1/cuoldstram@builds/TLC.cs3" || true
           curl -s "https://purge.jsdelivr.net/gh/nefsekor1/cuoldstram@builds/Dizilla.cs3" || true
           curl -s "https://purge.jsdelivr.net/gh/nefsekor1/cuoldstram@builds/DDizi.cs3" || true

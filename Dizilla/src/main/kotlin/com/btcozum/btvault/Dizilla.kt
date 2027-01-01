@@ -53,8 +53,8 @@ class Dizilla : MainAPI() {
     // override var sequentialMainPageScrollDelay = 250L // ? 0.25 saniye
 
     override val mainPage = mainPageOf(
-        "${mainUrl}/tum-bolumler"          to "AltyazÄ±lÄ± BÃ¶lÃ¼mler",
-        "${mainUrl}/dublaj-bolumler"       to "Dublaj BÃ¶lÃ¼mler",
+        "${mainUrl}/tum-bolumler"          to "Altyazılı Bölümler",
+        "${mainUrl}/dublaj-bolumler"       to "Dublaj Bölümler",
         "${mainUrl}/dizi-turu/aile"        to "Aile",
         "${mainUrl}/dizi-turu/aksiyon"     to "Aksiyon",
         "${mainUrl}/dizi-turu/bilim-kurgu" to "Bilim Kurgu",
@@ -64,11 +64,36 @@ class Dizilla : MainAPI() {
 
     override suspend fun getMainPage(page: Int, request: MainPageRequest): HomePageResponse {
         val document = app.get(request.data, interceptor = interceptor).document
-        // Yeni Tailwind temasi: kartlar <li class="hover-border-top"><a href="dizi/slug">
-        val home = document.select("a[href*='dizi/']").mapNotNull { it.diziler() }
-            .distinctBy { it.url }
+        // Yeni tema: tur sayfalarinda a[href*='dizi/'], son bolumlerde a[href*='-sezon-'][href*='-bolum']
+        val seriesItems = document.select("a[href*='dizi/']").mapNotNull { it.diziler() }
+        val home = if (seriesItems.isNotEmpty()) {
+            seriesItems.distinctBy { it.url }
+        } else {
+            document.select("a[href*='-sezon-'][href*='-bolum']")
+                .mapNotNull { it.epToSeries() }
+                .distinctBy { it.url }
+        }
 
-        return newHomePageResponse(request.name, home)
+        return newHomePageResponse(request.name, home, hasNext = false)
+    }
+
+    private fun Element.epToSeries(): SearchResponse? {
+        val hrefRaw = attr("href").trim()
+        val m = Regex("""^/?([a-z0-9-]+)-\d+-sezon-\d+-bolum""", RegexOption.IGNORE_CASE)
+            .find(hrefRaw.removePrefix(mainUrl)) ?: return null
+        val slug = m.groupValues[1]
+        val seriesHref = "${mainUrl}/dizi/$slug"
+        val img = selectFirst("img")
+        val aria = attr("aria-label").substringBefore(",").trim()
+        val title = aria.ifBlank {
+            img?.attr("alt")?.trim()?.removeSuffix(" izle")?.trim().orEmpty()
+        }.ifBlank {
+            selectFirst("h2, h3, span")?.text()?.trim().orEmpty()
+        }.ifBlank { slug.replace("-", " ") }
+        val posterUrl = fixUrlNull(img?.attr("src")?.takeIf { it.isNotBlank() } ?: img?.attr("data-src"))
+        return newTvSeriesSearchResponse(title, seriesHref, TvType.TvSeries) {
+            this.posterUrl = posterUrl
+        }
     }
 
     private fun Element.diziler(): SearchResponse? {
@@ -189,7 +214,7 @@ class Dizilla : MainAPI() {
 
         var resolved = false
         for (u in pichiveUrls) {
-            if (DizillaPichive.resolve(u, subtitleCallback, callback)) resolved = true
+            if (DizillaPichive.resolve(u, subtitleCallback, callback, "${mainUrl}/")) resolved = true
         }
         return resolved
     }

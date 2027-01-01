@@ -1,9 +1,9 @@
-version = 18
+version = 19
 
 cloudstream {
     authors     = listOf("BTcozum", "keyiflerolsun")
     language    = "tr"
-    description = "Dizilla tÃ¼m yabancÄ± dizileri Ã¼cretsiz olarak TÃ¼rkÃ§e Dublaj ve altyazÄ±lÄ± seÃ§enekleri ile 1080P kalite izleyebileceÄŸiniz yeni nesil yabancÄ± dizi izleme siteniz."
+    description = "Dizilla - Tüm yabancı dizileri Türkçe Dublaj ve Altyazılı seçenekleriyle 1080p kalitede izleyin."
 
     /**
      * Status int as the following:

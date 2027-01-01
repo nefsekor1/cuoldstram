@@ -17,27 +17,26 @@ Cloudstream uygulamasında "Depo Ekle" alanına bir kelime yazdığınızda uygu
 
 | Sağlayıcı | Kategori | Dil | Açıklama |
 | :--- | :--- | :--- | :--- |
-| **HDFilmCehennemi** | 🎬 Film & Dizi | TR | Türkiye'nin en popüler film ve dizi platformu |
 | **FilmModu** | 🎬 Film | TR | HD kalitede güncel yabancı ve yerli filmler |
-| **FilmMakinesi** | 🎬 Film | TR | Türkçe dublaj ve altyazılı film arşivi |
 | **FullHDFilmizlesene** | 🎬 Film | TR | Türkiye'nin lider film sitesi, en yeni filmler Full HD |
-| **JetFilmizle** | 🎬 Film | TR | Binlerce film seçeneğiyle en iyi film izleme sitesi |
-| **KultFilmler** | 🎬 Film | TR | Özenle seçilmiş en iyi kült filmler |
+| **JetFilmizle** | 🎬 Film & Dizi | TR | Binlerce film ve dizi seçeneğiyle izleme sitesi |
+| **KultFilmler** | 🎬 Film & Dizi | TR | Özenle seçilmiş en iyi kült filmler |
 | **DiziBox** | 📺 Yabancı Dizi | TR | Zengin yabancı dizi arşivi |
-| **DiziMag** | 📺 Yabancı Dizi | TR | Türkçe altyazılı yabancı dizi |
 | **DiziYou** | 📺 Yabancı Dizi | TR | Türkçe dublaj ve altyazılı yabancı dizi, 1080p Full HD |
-| **DiziGom** | 📺 Yabancı Dizi | TR | Yabancı dizi izle |
+| **DiziGom** | 📺 Dizi & Film | TR | Yabancı dizi ve film izle |
+| **Dizilla** | 📺 Yabancı Dizi | TR | Türkçe dublaj ve altyazılı yabancı dizi |
+| **DDizi** | 📺 Dizi | TR | Güncel ve eski yerli/yabancı diziler |
 | **Dizipod** | 📺 Yabancı Dizi | TR | Yabancı dizi ve film izle (Türkçe altyazılı) |
 | **SezonlukDizi** | 📺 Yabancı Dizi | TR | Sezonluk ve güncel dizi arşivi |
 | **YabanciDizi** | 📺 Yabancı Dizi | TR | Türkçe altyazılı dizi izle |
-| **AsyaWatch** | 🌏 Asya Dizisi | TR | Asya dizileri ve filmleri |
-| **DMax** | 📺 Belgesel & Dizi | TR | Belgesel ve macera dizileri |
 | **ResmiYouTube** | 📺 Türk Dizisi | TR | TRT 1, Show TV, Star TV, ATV, Kanal D, NOW ve TV8'in resmi YouTube oynatma listeleri |
 | **BelgeselX** | 🎞️ Belgesel | TR | 1080p kalitesinde HD belgesel izle |
 | **CizgiMax** | 🧸 Çizgi Film | TR | 700'den fazla çizgi film, reklamsız full HD |
 | **TurkAnime** | 🍙 Anime | TR | Türkiye'nin lider online anime izleme platformu |
 | **AnimeciX** | 🍙 Anime | TR | Geniş arşivli anime ve anime filmleri |
 | **CanliTV** | 📡 Canlı TV | TR | Ulusal TV kanalları ve IPTV akışları (M3U) |
+| **SporTV** | ⚽ Canlı Spor | TR | Doğrulanmış canlı spor kanalları |
+| **vavooSpor** | ⚽ Canlı Spor | TR | Kapsamlı dünya spor kanalları (iptv-org) |
 
 ---
 
@@ -130,27 +129,26 @@ cuoldstram/
 │   └── wrapper/
 │       ├── gradle-wrapper.jar      # Gradle Wrapper binary
 │       └── gradle-wrapper.properties
-├── HDFilmCehennemi/                # Film & Dizi sağlayıcısı
 ├── FilmModu/                       # Film sağlayıcısı
-├── FilmMakinesi/                   # Film sağlayıcısı
 ├── FullHDFilmizlesene/             # Film sağlayıcısı
-├── JetFilmizle/                    # Film sağlayıcısı
+├── JetFilmizle/                    # Film & dizi sağlayıcısı
 ├── KultFilmler/                    # Kült film sağlayıcısı
 ├── DiziBox/                        # Yabancı dizi sağlayıcısı
-├── DiziMag/                        # Yabancı dizi sağlayıcısı
 ├── DiziYou/                        # Yabancı dizi sağlayıcısı
-├── DiziGom/                        # Yabancı dizi sağlayıcısı
+├── DiziGom/                        # Dizi & film sağlayıcısı
+├── Dizilla/                        # Yabancı dizi sağlayıcısı
+├── DDizi/                          # Dizi sağlayıcısı
 ├── Dizipod/                        # Yabancı dizi & film sağlayıcısı
 ├── SezonlukDizi/                   # Sezonluk dizi sağlayıcısı
 ├── YabanciDizi/                    # Yabancı dizi sağlayıcısı
-├── AsyaWatch/                      # Asya dizileri sağlayıcısı
-├── DMax/                           # Belgesel & macera dizi sağlayıcısı
 ├── ResmiYouTube/                   # Kanalların resmi YouTube dizi listeleri
 ├── BelgeselX/                      # Belgesel sağlayıcısı
 ├── CizgiMax/                       # Çizgi film sağlayıcısı
 ├── TurkAnime/                      # Anime sağlayıcısı
 ├── AnimeciX/                       # Anime sağlayıcısı
 ├── CanliTV/                        # Canlı IPTV akışları sağlayıcısı
+├── SporTV/                         # Canlı spor kanalları sağlayıcısı
+├── vavooSpor/                      # Dünya spor kanalları sağlayıcısı
 ├── build.gradle.kts                # Ana Gradle yapılandırması
 ├── settings.gradle.kts             # Eklenti alt modül tanımları
 ├── gradle.properties               # JVM ve AndroidX ayarları

@@ -50,24 +50,30 @@ class AnimeciX : MainAPI() {
     override suspend fun getMainPage(page: Int, request: MainPageRequest): HomePageResponse {
         return if (request.data.contains("/last-episodes")) {
             val response = app.get("${mainUrl}/secure/last-episodes?page=$page&perPage=10", headers = mapOf("x-e-h" to E_H), interceptor = interceptor).parsedSafe<LastEpisodesResponse>()?.data ?: emptyList()
-            val home = response.map {
-                val formattedTitle = "S${it.seasonNumber}B${it.episodeNumber} - ${it.titleName}"
-                newAnimeSearchResponse(formattedTitle, "${mainUrl}/secure/titles/${it.titleId}?titleId=${it.titleId}", TvType.Anime) { this.posterUrl = fixUrlNull(it.titlePoster) }
+            val home = response.mapNotNull {
+                val tid = it.resolvedTitleId
+                val tname = it.resolvedTitleName
+                if (tid <= 0 || tname.isBlank()) return@mapNotNull null
+                val formattedTitle = "S${it.resolvedSeason}B${it.resolvedEpisode} - $tname"
+                newAnimeSearchResponse(formattedTitle, "${mainUrl}/secure/titles/${tid}?titleId=${tid}", TvType.Anime) { this.posterUrl = fixUrlNull(it.resolvedPoster) }
             }
             newHomePageResponse(request.name, home)
         } else {
             val response = app.get("${request.data}&page=${page}&perPage=16", headers = mapOf("x-e-h" to E_H), interceptor = interceptor).parsedSafe<Category>()
-            val home = response?.pagination?.data?.map { anime ->
-                newAnimeSearchResponse(anime.title, "${mainUrl}/secure/titles/${anime.id}?titleId=${anime.id}", TvType.Anime) { this.posterUrl = fixUrlNull(anime.poster) }
+            val home = response?.pagination?.data?.mapNotNull { anime ->
+                val title = anime.displayName ?: return@mapNotNull null
+                newAnimeSearchResponse(title, "${mainUrl}/secure/titles/${anime.id}?titleId=${anime.id}", TvType.Anime) { this.posterUrl = fixUrlNull(anime.poster) }
             } ?: listOf()
             newHomePageResponse(request.name, home)
         }
     }
 
     override suspend fun search(query: String): List<SearchResponse> {
-        val response = app.get("${mainUrl}/secure/search/${query}?limit=20", interceptor = interceptor).parsedSafe<Search>() ?: return listOf()
-        return response.results.map { anime ->
-            newAnimeSearchResponse(anime.title, "${mainUrl}/secure/titles/${anime.id}?titleId=${anime.id}", TvType.Anime) { this.posterUrl = fixUrlNull(anime.poster) }
+        val encoded = java.net.URLEncoder.encode(query, "UTF-8")
+        val response = app.get("${mainUrl}/secure/search/${encoded}?limit=20", headers = mapOf("x-e-h" to E_H), interceptor = interceptor).parsedSafe<Search>() ?: return listOf()
+        return response.results.mapNotNull { anime ->
+            val title = anime.displayName ?: return@mapNotNull null
+            newAnimeSearchResponse(title, "${mainUrl}/secure/titles/${anime.id}?titleId=${anime.id}", TvType.Anime) { this.posterUrl = fixUrlNull(anime.poster) }
         }
     }
 
@@ -120,27 +126,24 @@ class AnimeciX : MainAPI() {
         }
     }
 
-    override suspend fun loadLinks(data: String, isCasting: Boolean, subtitleCallback: (SubtitleFile) -> Unit, callback: (ExtractorLink) -> Unit): Boolean {
-        // data = https://animecix.tv/secure/videos/<videoId> -> { video: { url: "https://tau-video.xyz/embed/<embedId>" } }
-        val headers = mapOf("x-e-h" to E_H, "X-Requested-With" to "fetch")
-        val envelope = app.get(data, headers = headers, interceptor = interceptor).parsedSafe<VideoEnvelope>() ?: return false
-        val embedUrl = envelope.video.url ?: return false
+    private suspend fun resolveVideoUrl(embedUrl: String, labelPrefix: String?, callback: (ExtractorLink) -> Unit): Boolean {
+        if (embedUrl.isBlank()) return false
+        val prefix = labelPrefix?.takeIf { it.isNotBlank() }
 
-        // some entries point straight at a file instead of the tau-video embed player
         if (!embedUrl.contains("tau-video.xyz/embed/")) {
-            if (embedUrl.isBlank()) return false
-            val directType = if (embedUrl.contains(".m3u8")) ExtractorLinkType.M3U8
-                             else if (embedUrl.contains(".mpd")) ExtractorLinkType.DASH
-                             else ExtractorLinkType.VIDEO
-            callback(newExtractorLink(source = "AnimeciX", name = "AnimeciX", url = embedUrl, type = directType) {
+            if (embedUrl.contains("youtube.com") || embedUrl.contains("youtu.be")) return false
+            val directType = when {
+                embedUrl.contains(".m3u8") -> ExtractorLinkType.M3U8
+                embedUrl.contains(".mpd")  -> ExtractorLinkType.DASH
+                else                       -> ExtractorLinkType.VIDEO
+            }
+            callback(newExtractorLink(source = "AnimeciX", name = prefix ?: "AnimeciX", url = embedUrl, type = directType) {
                 quality = Qualities.Unknown.value
             })
             return true
         }
 
-        val embedId  = embedUrl.substringAfterLast("/").substringBefore("?")
-
-        // the embed player resolves the real files through this endpoint
+        val embedId = embedUrl.substringAfterLast("/").substringBefore("?")
         val tau = app.get(
             "https://tau-video.xyz/api/video/$embedId",
             headers = mapOf("Accept" to "application/json", "Referer" to "https://tau-video.xyz/")
@@ -148,26 +151,70 @@ class AnimeciX : MainAPI() {
 
         tau.urls.forEach { source ->
             val digits = source.label?.filter { it.isDigit() } ?: ""
-            callback(newExtractorLink(source = "AnimeciX", name = source.label ?: "AnimeciX", url = source.url, type = ExtractorLinkType.VIDEO) {
+            val displayName = listOfNotNull(prefix, source.label).joinToString(" - ").ifBlank { "AnimeciX" }
+            callback(newExtractorLink(source = "AnimeciX", name = displayName, url = source.url, type = ExtractorLinkType.VIDEO) {
                 quality = digits.toIntOrNull() ?: Qualities.Unknown.value
             })
         }
-
         return tau.urls.isNotEmpty()
+    }
+
+    override suspend fun loadLinks(data: String, isCasting: Boolean, subtitleCallback: (SubtitleFile) -> Unit, callback: (ExtractorLink) -> Unit): Boolean {
+        val headers = mapOf("x-e-h" to E_H, "X-Requested-With" to "fetch")
+
+        // Filmlerde data = https://animecix.tv/secure/titles/<id>?titleId=<id> -> title.videos icinde category=="full"
+        if (data.contains("/secure/titles/")) {
+            val titleResp = app.get(data, headers = headers, interceptor = interceptor).parsedSafe<TitleResponse>() ?: return false
+            val fullVideos = titleResp.title.videos.filter {
+                !it.url.isNullOrBlank() && !it.category.equals("trailer", ignoreCase = true)
+            }
+            var found = false
+            for (vid in fullVideos) {
+                val url = vid.url ?: continue
+                if (resolveVideoUrl(url, vid.extra ?: vid.name, callback)) found = true
+            }
+            return found
+        }
+
+        // Bolumlerde data = https://animecix.tv/secure/videos/<videoId> -> { video: { url: "https://tau-video.xyz/embed/<embedId>" } }
+        val envelope = app.get(data, headers = headers, interceptor = interceptor).parsedSafe<VideoEnvelope>() ?: return false
+        val embedUrl = envelope.video.url ?: return false
+        return resolveVideoUrl(embedUrl, envelope.video.label, callback)
     }
 
     data class LastEpisodesResponse(@JsonProperty("data") val data: List<LastEpisode> = emptyList())
     data class LastEpisode(
         @JsonProperty("id") val id: Int = 0,
-        @JsonProperty("titleId") val titleId: Int = 0,
-        @JsonProperty("titleName") val titleName: String = "",
+        @JsonProperty("titleId") val titleId: Int? = null,
+        @JsonProperty("title_id") val titleIdSnake: Int? = null,
+        @JsonProperty("titleName") val titleName: String? = null,
+        @JsonProperty("title_name") val titleNameSnake: String? = null,
         @JsonProperty("titlePoster") val titlePoster: String? = null,
-        @JsonProperty("seasonNumber") val seasonNumber: Int = 1,
-        @JsonProperty("episodeNumber") val episodeNumber: Int = 1
-    )
+        @JsonProperty("title_poster") val titlePosterSnake: String? = null,
+        @JsonProperty("seasonNumber") val seasonNumber: Int? = null,
+        @JsonProperty("season_number") val seasonNumberSnake: Int? = null,
+        @JsonProperty("episodeNumber") val episodeNumber: Int? = null,
+        @JsonProperty("episode_number") val episodeNumberSnake: Int? = null
+    ) {
+        val resolvedTitleId: Int get() = titleIdSnake ?: titleId ?: 0
+        val resolvedTitleName: String get() = (titleNameSnake ?: titleName).orEmpty().trim()
+        val resolvedPoster: String? get() = titlePosterSnake ?: titlePoster
+        val resolvedSeason: Int get() = seasonNumberSnake ?: seasonNumber ?: 1
+        val resolvedEpisode: Int get() = episodeNumberSnake ?: episodeNumber ?: 1
+    }
     data class Category(@JsonProperty("pagination") val pagination: Pagination? = null)
     data class Pagination(@JsonProperty("data") val data: List<AnimeItem> = emptyList())
-    data class AnimeItem(@JsonProperty("id") val id: Int = 0, @JsonProperty("title") val title: String = "", @JsonProperty("poster") val poster: String? = null)
+    data class AnimeItem(
+        @JsonProperty("id") val id: Int = 0,
+        @JsonProperty("title") val title: String? = null,
+        @JsonProperty("name") val name: String? = null,
+        @JsonProperty("name_english") val nameEnglish: String? = null,
+        @JsonProperty("name_romanji") val nameRomanji: String? = null,
+        @JsonProperty("poster") val poster: String? = null
+    ) {
+        val displayName: String?
+            get() = listOf(title, name, nameEnglish, nameRomanji).firstOrNull { !it.isNullOrBlank() }?.trim()
+    }
     data class Search(@JsonProperty("results") val results: List<AnimeItem> = emptyList())
     data class TitleResponse(@JsonProperty("title") val title: TitleDetail)
     data class TitleDetail(
@@ -188,7 +235,8 @@ class AnimeciX : MainAPI() {
         @JsonProperty("releaseDate") val releaseDate: String? = null,
         @JsonProperty("release_date") val releaseDateSnake: String? = null,
         @JsonProperty("year") val year: Int? = null,
-        @JsonProperty("seasons") val seasons: List<Season> = emptyList()
+        @JsonProperty("seasons") val seasons: List<Season> = emptyList(),
+        @JsonProperty("videos") val videos: List<VideoItem> = emptyList()
     )
     data class Season(@JsonProperty("number") val number: Int = 1)
     data class TitleVideos(@JsonProperty("videos") val videos: List<VideoItem> = emptyList())
@@ -196,6 +244,8 @@ class AnimeciX : MainAPI() {
         @JsonProperty("id") val id: Int = 0,
         @JsonProperty("name") val name: String = "",
         @JsonProperty("title") val title: String = "",
+        @JsonProperty("extra") val extra: String? = null,
+        @JsonProperty("category") val category: String? = null,
         @JsonProperty("season_num") val seasonNumber: Int = 1,
         @JsonProperty("episode_num") val episodeNumber: Int = 1,
         @JsonProperty("thumbnail") val thumbnail: String? = null,
